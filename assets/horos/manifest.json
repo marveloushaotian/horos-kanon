@@ -1,0 +1,43 @@
+{
+ "description": "The parts of the Horos model that are its definition. The two trained boosters, linear_model.json and circle_model.json, are released with the paper and are added to this directory; --horos_model_dir then points here.",
+ "dropped_feature_groups": [
+  "deepmicroclass",
+  "platon"
+ ],
+ "dropped_note": "Both tools still run: their calls enter the chromosome candidate set, and only their scores were dropped from the linear model as features.",
+ "files": {
+  "chromosome_cutoffs.tsv": "57445ca48d31ea6d61bd06348cb3d0a2542a379d2bf07b66575515e4b3821f84",
+  "circle_features.txt": "d17e9d4e913abbd7a95df3d02f8e15aafd0d9486c86721465db9d7f4d94481d6",
+  "circle_thresholds.tsv": "f1c1674b86c15f37fb469a8dd565f4a2c7a4551c2f4536405806b20cf2176291",
+  "linear_features.txt": "aca7e8c6f0aa4e6ed1ca234af358310d4d8d7297fe2bd3f0786c966f1571b97b",
+  "linear_thresholds.tsv": "2bbe8af68d0cee86b632fdbe59abe9d11b763512fe988c19b6f9e5d19e064fb6"
+ },
+ "models": {
+  "circle": {
+   "features": 75,
+   "file": "circle_model.json",
+   "released_with": "the paper"
+  },
+  "linear": {
+   "features": 93,
+   "file": "linear_model.json",
+   "released_with": "the paper"
+  }
+ },
+ "parameters": {
+  "colsample_bytree": 0.8,
+  "learning_rate": 0.05,
+  "max_depth": 6,
+  "n_estimators": 500,
+  "subsample": 0.8,
+  "tree_method": "hist"
+ },
+ "preset_note": "The value is the precision target the preset's per-length-bin threshold was set to on held-out subjects.",
+ "presets": {
+  "conservative": 0.9,
+  "default": 0.8,
+  "relaxed": 0.7
+ },
+ "schema": "horos_model_v1",
+ "xgboost": "3.2.0"
+}
