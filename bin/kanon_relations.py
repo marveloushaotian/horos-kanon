@@ -53,6 +53,7 @@ def main():
         identity = matches / block
         if block < a.min_length or identity < a.identity:
             continue
+
         # Both ends of the alignment: a junction is a place where the shared
         # stretch stops, so the position is informative at either end
         for position in (q_start, q_end):

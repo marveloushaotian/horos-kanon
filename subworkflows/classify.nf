@@ -20,10 +20,10 @@ workflow CLASSIFY {
     RFPLASMID(contigs)
     DEEPMICROCLASS(contigs, params.deepmicroclass_model ?: '')
 
+    // The group's output becomes contig-level evidence, one entry per member
     plasmaag = params.skip_plasmaag
         ? channel.empty()
         : PLASMAAG(groups, params.plasmaag_min_contig_length).results
-            // Group output back to contig-level evidence, one entry per member
             .flatMap { _group, samples, dir -> samples.collect { sample -> [sample, dir] } }
 
     if (params.skip_virus_callers) {

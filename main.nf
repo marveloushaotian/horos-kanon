@@ -232,6 +232,7 @@ def checkParams(required) {
     if (!(params.catalogue_tier in ['t1', 't2', 't3'])) {
         error("--catalogue_tier must be t1, t2 or t3, not ${params.catalogue_tier}")
     }
+
     // The search prefilter must stay below the decision, or it removes the
     // alignments the average nucleotide identity exists to weigh
     if (params.containment_blast_identity >= params.containment_min_ani * 100) {

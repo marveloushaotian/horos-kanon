@@ -16,6 +16,7 @@ from kanon_seam import seam_test  # noqa: E402
 MIN_ALIGNED = 80
 MIN_IDENTITY = 0.9
 MAX_CLIP_FRACTION = 0.2
+
 # Lowest Bowtie2 end-to-end score an eligible read can reach under the cache's
 # Q40 qualities: at most 0.1 edits per base, each costing at most 8
 RELAXED_FLOOR = 'L,0,-0.8'

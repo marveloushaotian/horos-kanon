@@ -44,6 +44,7 @@ def copy_number(rng, table, length):
 
 def main():
     a = parse_args()
+
     # The seed is the unit's, so a unit is reproducible on its own
     rng = random.Random(a.seed)
 
@@ -90,6 +91,7 @@ def main():
             plasmids = [p for p in (entry.get('plasmids') or '').split(',') if p]
             if not plasmids or entry['scored'] != '1':
                 continue
+
             # A host carrying several scored plasmids divides its abundance
             # between them before the copy numbers apply
             per_plasmid = abundance / len(plasmids)

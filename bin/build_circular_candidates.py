@@ -10,6 +10,7 @@ import tempfile
 from pathlib import Path
 
 COMPLEMENT = str.maketrans('ACGTNacgtn', 'TGCANtgcan')
+
 # metaplasmidSPAdes emits the circle plus k bases, SCAPP and DomCycle the bare circle
 OVERHANG = {'metaplasmidspades': 'k', 'scapp': 0, 'domcycle': 0}
 
@@ -130,6 +131,7 @@ def main():
             circle_id = f'{a.sample}|circ|{key[:12]}'
             entry = circles.setdefault(circle_id, dict(sequence=stripped, length=len(stripped),
                                                        removed=removed, names=[]))
+
             # The same circle from two assemblers keeps the longer sequence only
             # if they disagree, which means the strip was wrong; record both names
             entry['names'].append(f'{step}:{name}')

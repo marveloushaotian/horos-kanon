@@ -83,6 +83,7 @@ def fit(classes, lengths, allowed=None, max_iterations=20000, tolerance=1e-7, in
         baseline = loglik(two)
         candidate = two
         attempted = alpha
+
         # Keep positive components: clipping an extrapolation to zero can create
         # an absorbing, suboptimal boundary that still passes the residual test
         while alpha > 1.0 + 1e-6:

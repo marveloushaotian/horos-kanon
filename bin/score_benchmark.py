@@ -71,6 +71,7 @@ def read_kanon(directory):
             for row in csv.DictReader(f, delimiter='\t'):
                 if 'chromosome' in row['categories']:
                     continue
+
                 # The sweep below re-judges the screen's threshold only, with the
                 # seam rule and the boundary test as they are
                 called = row.get('high_coverage_screen') == '1' and row.get('passes_seam_rule') in ('1', 'not_tested')
@@ -141,6 +142,7 @@ def main():
     kanon = read_kanon(a.kanon_dir)
     coverage = read_coverage(a.coverage_dir)
     kmer = read_kmer(a.kmer_dir)
+
     # Only the records the truth knows about: a reference record no simulation
     # could have produced is neither a positive nor a negative here
     records = sorted(records)

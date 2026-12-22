@@ -90,6 +90,7 @@ def main():
         if name not in lengths:
             continue
         start, end = 0, lengths[name]
+
         # ||N_partial is an excised provirus; ||full and ||lt2gene are whole contigs
         if '_partial' in raw:
             match = re.search(r'\|\|(\d+)_partial', raw)

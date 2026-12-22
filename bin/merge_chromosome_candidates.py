@@ -44,6 +44,7 @@ def main():
         if name and label.startswith(('pro', 'chr', 'bact')):
             callers[name].add('4cac')
             detail[name]['fourcac_class'] = row.get('class', '')
+
             # 4CAC labels some chromosome contigs eukaryotic only; they stay
             # chromosome contigs and the label is kept
             detail[name]['fourcac_eukarya_only'] = '1' if label.startswith('euk') else '0'
@@ -61,6 +62,7 @@ def main():
 
     for row in rows(a.platon):
         name = row.get('ID') or row.get('id')
+
         # Platon's chromosome call is a negative replicon distribution score
         if name and row.get('RDS') not in (None, '') and float(row['RDS']) < 0:
             callers[name].add('platon')

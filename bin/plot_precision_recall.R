@@ -43,6 +43,7 @@ published <- sweep |> filter(published)
 stopifnot(nrow(published) == n_distinct(published$method))
 
 methods <- sort(unique(sweep$method))
+
 # Fixed order, so a method keeps its colour across every figure of the set
 colours <- setNames(uh_colours(length(methods)), c("Kanon", setdiff(methods, "Kanon")))
 
@@ -69,6 +70,7 @@ cat(sprintf("%d methods, %d swept points, %d published points\n",
 
 if (!is.na(abundance_path) && file.exists(abundance_path)) {
   abundance <- read_tsv(abundance_path, show_col_types = FALSE)
+
   # The abundance comparison is pairwise and belongs in the README's table, not
   # on this figure
   cat("Abundance error, on the records both methods called:\n")

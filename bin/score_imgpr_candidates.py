@@ -135,6 +135,7 @@ def main():
                 terminal_repeat=int(repeat > 0),
                 gene_sharing=int(name in shared),
             )
+
             # The hallmark counts against the circle; the others for it
             score = (criteria['mobility'] + criteria['spacers'] + criteria['gene_sharing']
                      - criteria['hallmark'] - criteria['terminal_repeat'])

@@ -11,7 +11,7 @@ workflow CATALOGUES {
     circle_scores         // cohort table
     called_sequences      // cohort FASTA
     contigs               // [ meta, contigs ]
-    chromosome_candidates // [ meta, table ]
+    chromosome_candidates  // [ meta, table ]
     sample_scores         // [ meta, scores_linear, scores_circles ]
     model_dir
 
