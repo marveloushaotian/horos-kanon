@@ -20,10 +20,11 @@ include { BENCHMARK as BENCHMARK_STAGE } from './subworkflows/benchmark.nf'
 workflow HOROS {
 
     main:
-    checkParams(['genomad_db', 'plasx_db', 'plasme_db', 'plasmidcc_db', 'spacer_db'])
+    checkParams(['genomad_db', 'plasx_db', 'plasme_db', 'plasmidcc_db', 'spacer_db',
+                 'checkv_db', 'pfam_hmm', 'deepmicroclass_model'])
     samples = readSamplesheet()
 
-    ASSEMBLY(samples, params.host_index, params.circular_min_length)
+    ASSEMBLY(samples, params.host_index ?: '', params.circular_min_length)
 
     // PlasMAAG normalises across a group of samples: the groups are the subjects
     groups = ASSEMBLY.out.contigs
@@ -255,7 +256,7 @@ def plasmidccBatches(entries, size) {
     ordered.collate(size as int).eachWithIndex { members, i ->
         batches << [
             String.format('%04d', i + 1),
-            members.collect { meta, _linear, _circles -> meta.sample },
+            members.collect { meta, _linear, _circles -> meta },
             members.collect { _m, linear, _circles -> linear },
             members.collect { _m, _linear, circles -> circles },
         ]

@@ -46,7 +46,9 @@ workflow KANON {
 
     KANON_MAP(
         reads.join(chromosomes),
-        KANON_REFERENCE.out.reference,
+        // .first() makes the one reference a value channel: without it every
+        // sample's task would consume it and only the first sample would run
+        KANON_REFERENCE.out.reference.first(),
         params.kanon_max_insert,
         params.kanon_plasmid_breadth,
         params.kanon_virus_breadth,

@@ -71,7 +71,7 @@ process HOROS_COABUNDANCE {
     # -M is set, not 0: without a limit some pools collapse the word table and
     # run for hours.
     horos_coabundance.py \\
-        --window ${window} --samples '${samples.join(",")}' \\
+        --window ${window} --samples '${samples.collect { it.sample }.join(",")}' \\
         --features-dir features --reads-dir reads \\
         --cdhit-memory-mb ${cdhit_memory_mb} --threads ${task.cpus} \\
         --out-dir ${window}_coabundance \\
@@ -83,7 +83,7 @@ process HOROS_COABUNDANCE {
     mkdir -p ${window}_coabundance/coabundance
     : | gzip > ${window}_coabundance/representatives.fna.gz
     printf 'member\\trepresentative\\n' > ${window}_coabundance/members.tsv
-    for s in ${samples.join(' ')}; do
+    for s in ${samples.collect { it.sample }.join(' ')}; do
         printf 'contig\\tcoab_samples\\tcoab_correlation\\n' > ${window}_coabundance/coabundance/\$s.coabundance.tsv
     done
     printf 'window\\t${window}\\n' > ${window}_coabundance/done.tsv
@@ -119,7 +119,7 @@ process HOROS_SPACERS {
     stub:
     """
     mkdir -p spacers_${batch}
-    for s in ${samples.join(' ')}; do
+    for s in ${samples.collect { it.sample }.join(' ')}; do
         printf 'contig\\tspacers\\tspacers_per_kb\\tperfect_spacers\\n' > spacers_${batch}/\$s.spacers.tsv
     done
     touch spacers_${batch}.log

@@ -39,7 +39,7 @@ process GENOMAD {
     """
     mkdir -p ${meta.sample}_genomad/input_summary
     for kind in plasmid virus; do
-        printf 'seq_name\\tlength\\ttopology\\tn_genes\\tgenetic_code\\t${kind}_score\\tfdr\\tn_hallmarks\\n' \\
+        printf 'seq_name\\tlength\\ttopology\\tn_genes\\tgenetic_code\\t\${kind}_score\\tfdr\\tn_hallmarks\\n' \\
             > ${meta.sample}_genomad/input_summary/input_\${kind}_summary.tsv
     done
     printf 'seq_name\\tchromosome_score\\tplasmid_score\\tvirus_score\\n' \\

@@ -102,6 +102,17 @@ S003,P02,30,/data/S003_1.fastq.gz,/data/S003_2.fastq.gz
 | `apptainer` | each process runs in its own container |
 | `slurm` | submits to Slurm; combine, e.g. `-profile slurm,apptainer` |
 | `stub` | placeholders instead of tools, to check the wiring in seconds |
+| `test` | a four-sample, two-subject samplesheet for that check |
+
+`tests/stub_run.sh` runs the whole graph with placeholders instead of tools:
+every process writes an empty table of the right shape, so what it checks is
+that the channels join, that every process gets what it declares and that the
+entry points resolve. It takes seconds and needs no reference data. The last
+run of it put 134 tasks through the default entry point with nothing failing,
+on Nextflow 24.10.5.
+
+Nextflow 24.10 or newer, and Java 17 or newer. Each process names its own
+pinned environment, so `-profile conda` installs what it needs on first use.
 
 ## The methods
 

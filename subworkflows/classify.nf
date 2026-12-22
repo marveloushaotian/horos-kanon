@@ -19,7 +19,7 @@ workflow CLASSIFY {
     PLASME(contigs, params.plasme_db)
     PLATON(contigs)
     RFPLASMID(contigs)
-    DEEPMICROCLASS(contigs, params.deepmicroclass_model)
+    DEEPMICROCLASS(contigs, params.deepmicroclass_model ?: '')
 
     plasmaag = params.skip_plasmaag
         ? channel.empty()
@@ -32,8 +32,8 @@ workflow CLASSIFY {
         virsorter2  = channel.empty()
     }
     else {
-        vibrant    = VIBRANT(contigs, params.vibrant_db).table
-        virsorter2 = VIRSORTER2(contigs, params.virsorter2_db).table
+        vibrant    = VIBRANT(contigs, params.vibrant_db ?: '').table
+        virsorter2 = VIRSORTER2(contigs, params.virsorter2_db ?: '').table
     }
 
     // A missing source removes only its own evidence, so an absent caller is

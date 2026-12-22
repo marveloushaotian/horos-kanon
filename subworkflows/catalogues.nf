@@ -52,8 +52,9 @@ workflow CATALOGUES {
         contigs
             .join(chromosome_candidates)
             .join(sample_scores.map { meta, linear, _circles -> [meta, linear] }),
-        PLASMID_CATALOGUE.out.table,
-        VIRUS_CATALOGUE.out.records,
+        // Value channels, so every sample's task reads the same catalogue
+        PLASMID_CATALOGUE.out.table.first(),
+        VIRUS_CATALOGUE.out.records.first(),
         model_dir,
         params.min_contig_length,
     )

@@ -151,7 +151,7 @@ process PLASMIDCC {
     """
     # Input traps: the input must end in .fasta, -o must exist, and -l 999 keeps
     # 1,000 bp contigs.
-    plasmidcc_batch.py --samples '${samples.join(",")}' \\
+    plasmidcc_batch.py --samples '${samples.collect { it.sample }.join(",")}' \\
         --linear-dir linear --circles-dir circles \\
         --db ${plasmidcc_db} --threads ${task.cpus} \\
         --out-root plasmidcc_${batch} > plasmidcc_${batch}.log 2>&1
@@ -160,7 +160,7 @@ process PLASMIDCC {
     stub:
     """
     mkdir -p plasmidcc_${batch}
-    for s in ${samples.join(' ')}; do
+    for s in ${samples.collect { it.sample }.join(' ')}; do
         mkdir -p plasmidcc_${batch}/\$s/linear plasmidcc_${batch}/\$s/circles
         printf 'contig\\tscore\\tprediction\\n' > plasmidcc_${batch}/\$s/linear/centrifuge_results.tsv
         printf 'contig\\tscore\\tprediction\\n' > plasmidcc_${batch}/\$s/circles/centrifuge_results.tsv
