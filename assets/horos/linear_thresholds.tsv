@@ -1,0 +1,13 @@
+length_bin	preset	precision_target	threshold
+1-2 kb	conservative	0.9	0.52424
+1-2 kb	default	0.8	0.22944
+1-2 kb	relaxed	0.7	0.13789
+2-5 kb	conservative	0.9	0.33661
+2-5 kb	default	0.8	0.11653
+2-5 kb	relaxed	0.7	0.06386
+5-10 kb	conservative	0.9	0.16401
+5-10 kb	default	0.8	0.06374
+5-10 kb	relaxed	0.7	0.03697
+>=10 kb	conservative	0.9	0.13634
+>=10 kb	default	0.8	0.05332
+>=10 kb	relaxed	0.7	0.02842

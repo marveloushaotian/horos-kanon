@@ -1,0 +1,9 @@
+records	length_bin	chromosome_below	relaxed_threshold	max_plasmid_share
+linear	1-2 kb	0.00673	0.13789	0.002
+linear	2-5 kb	0.01367	0.06386	0.002
+linear	5-10 kb	0.02286	0.03697	0.002
+linear	>=10 kb	0.02842	0.02842	0.002
+circles	1-2 kb	0.00061	0.04647	0.002
+circles	2-5 kb	0.00166	0.00170	0.002
+circles	5-10 kb	0.00177	0.00177	0.002
+circles	>=10 kb	0.00017	0.01232	0.002

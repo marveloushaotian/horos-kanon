@@ -1,0 +1,34 @@
+# Nextflow run state
+.nextflow/
+.nextflow.log*
+work/
+results/
+*.sif
+
+# Reference data and trained models are releases of their own, not code
+reference/
+models/
+*.fastq
+*.fastq.gz
+*.fq.gz
+*.fasta
+*.fasta.gz
+*.fa.gz
+*.bam
+*.sam
+
+# Keep what the pipeline ships with: the model definition and the recipe tables
+!assets/
+!assets/**
+
+# Python
+__pycache__/
+*.pyc
+
+# OS and editors
+.DS_Store
+.vscode/
+.idea/
+.claude/
+CLAUDE.md
+*.swp
