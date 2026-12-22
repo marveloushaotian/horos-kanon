@@ -1,17 +1,5 @@
 #!/usr/bin/env python3
-"""Join the circular and linear tiers into one plasmid catalogue.
-
-This step decides nothing of its own. Every record keeps the tier its owning step
-gave it, `confidence` is the strictest tier it reached and `sequence_kind` keeps
-circles and linear contigs apart.
-
-Nothing is deduplicated: the same plasmid seen in 40 subjects is 40
-observations, and collapsing them would turn a prevalence into a one.
-
-A record whose only genes are ribosomal RNA is flagged `rna_only` and goes no
-further: it is a fragment of a ribosomal operon, not a plasmid, and the flag
-rather than a deletion keeps the record and its evidence.
-"""
+"""Join the circular and linear tiers into one plasmid catalogue"""
 
 import argparse
 import csv

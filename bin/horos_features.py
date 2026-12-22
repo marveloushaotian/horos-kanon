@@ -1,31 +1,5 @@
 #!/usr/bin/env python3
-"""The per-sample Horos features: what the sample itself says about each record.
-
-Everything here is computed from the sample's own assembly and reads, for every
-contig of at least --min-length and for every circular candidate:
-
-  sequence      length, GC and its deviation from the sample's median, k-mer
-                coverage from the assembler's own header
-  depth         mean depth, the ratio to the sample's median, the coefficient of
-                variation and the fraction at zero, from the reads aligned back
-  coding        genes, coding density, strand switches per kb, mean gene length,
-                ribosome-binding-site motifs, partial genes
-  RNA           16S, 23S, 5S and tRNA counts
-  markers       single-copy bacterial and archaeal markers, and ribosomal ones:
-                a contig carrying them is chromosomal
-  graph         degree, path length and whether the contig is on a cycle
-  tools         the geNomad, RFPlasmid and DeepMicroClass tables, copied here so
-                that the later steps read one archive per sample
-
-The circles are measured against the linear contigs: GC and depth deviation are
-relative to the sample's own medians, which is what makes a plasmid's higher
-copy number visible. The circles are renamed circ_<hash> for the tools, because
-a '|' in a name collides with geNomad's provirus names.
-
-The thread counts are part of the model's input, not a resource choice: the
-aligner's batch size grows with them, so they stay what the features were
-computed with.
-"""
+"""The per-sample Horos features of every contig and every circle"""
 
 import argparse
 import gzip

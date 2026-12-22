@@ -1,5 +1,4 @@
-// Every classifier Horos reads, over the same contig set, plus the two virus
-// callers. PlasMAAG normalises across a group of samples, so it takes groups.
+// Every classifier Horos reads, over the same contig set, plus the virus callers
 
 include { GENOMAD; FOURCAC; PLASX; PLASME; PLATON; RFPLASMID; DEEPMICROCLASS; PLASMAAG; VIBRANT; VIRSORTER2 } from '../modules/classifiers.nf'
 include { VIRUS_CANDIDATES; CHROMOSOME_CANDIDATES } from '../modules/candidates.nf'

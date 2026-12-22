@@ -1,5 +1,4 @@
-// Kanon. MobMess clusters the catalogue, the reference is built once, and every
-// sample is mapped, estimated and tested against it with its own chromosomes.
+// Kanon: cluster the catalogue, build the reference once, then map every sample
 
 include { MOBMESS_ANI; MOBMESS_CLUSTER } from '../modules/mobmess.nf'
 include { KANON_REFERENCE; KANON_MAP; KANON_QUANTIFY; KANON_PRESENCE_LRT; KANON_AGGREGATE } from '../modules/kanon.nf'

@@ -1,21 +1,5 @@
 #!/usr/bin/env python3
-"""Score one sample's feature table with the frozen Horos model.
-
-Every record gets the model's plasmid score, its length bin, the strictest
-preset whose per-bin threshold the score reaches (conservative, default,
-relaxed; nested) or none, and a chromosome flag: 1 when the score is below the
-length bin's chromosome cutoff.
-
-The thresholds are precision targets measured on held-out subjects, so they are
-part of the method: changing one changes what the preset means, not how strict
-it is. The model directory is checked against its manifest before anything is
-scored -- a model file that is not the one the thresholds were measured on would
-give scores the presets do not describe.
-
-Missing feature values are NaN, as they were in training, and the matrix is
-float32, as it was in training: a sample that is in no group-level step is
-scored with those columns missing rather than with zeros.
-"""
+"""Score one sample's feature table with the frozen Horos model"""
 
 import argparse
 import csv

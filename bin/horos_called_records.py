@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Write the sequences of the records Horos called at any preset.
-
-The catalogue steps admit by preset, so they need the sequence of every record
-that reached one. A record called at no preset keeps its score in the score
-table and contributes no sequence.
-"""
+"""The sequences of the records Horos called at any preset"""
 
 import argparse
 import csv

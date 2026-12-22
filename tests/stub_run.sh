@@ -1,10 +1,5 @@
 #!/usr/bin/env bash
-# Run the whole graph with placeholders instead of tools, to check the wiring.
-# Nothing here is a scientific result: every process writes an empty table of the
-# right shape, so what is being tested is that the channels join, that every
-# process receives what it declares, and that the entry points resolve.
-#
-#   tests/stub_run.sh [outdir]
+# Run the whole graph with placeholders instead of tools, to check the wiring
 
 set -euo pipefail
 
@@ -13,8 +8,7 @@ outdir="${1:-${TMPDIR:-/tmp}/horos_kanon_stub}"
 rm -rf "${outdir}"
 mkdir -p "${outdir}"
 
-# A samplesheet of four samples from two subjects, so the co-abundance windows
-# and the plasmidCC batches both have something to group
+# Two subjects, so the co-abundance windows have something to group
 data="${root}/tests/data"
 mkdir -p "${data}/db"
 : > "${data}/db/spacers.fna.gz"

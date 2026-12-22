@@ -1,6 +1,4 @@
-// The candidate sets: what the three circular assemblers closed, what the virus
-// callers called, and what any classifier called chromosome. A candidate set is
-// evidence, not a decision; Horos decides.
+// The candidate sets, which are evidence and not decisions
 
 process CIRCULAR_CANDIDATES {
     tag "${meta.sample}"
@@ -18,12 +16,8 @@ process CIRCULAR_CANDIDATES {
 
     script:
     """
-    # Each assembler's terminal repeat is stripped first: metaplasmidSPAdes emits
-    # the circle plus k bases, SCAPP and DomCycle the bare circle, and without the
-    # strip the same circle from two tools never collapses. The circle is then
-    # canonicalised by rotation and strand, collapsed within the sample, and
-    # reopened in its largest gene-free stretch so a downstream linear tool does
-    # not lose the gene spanning the first base.
+    # Without stripping each assembler's terminal repeat first, the same circle
+    # from two tools never collapses
     build_circular_candidates.py \\
         --sample ${meta.sample} \\
         --metaplasmidspades ${metaplasmid} \\
@@ -58,9 +52,7 @@ process VIRUS_CANDIDATES {
 
     script:
     """
-    # Every record takes its sequence from the assembly. Each source is
-    # independent: a missing source removes only its own evidence, and an
-    # excised provirus keeps its caller's coordinates.
+    # Each source is independent: a missing source removes only its own evidence
     merge_virus_candidates.py \\
         --sample ${meta.sample} --contigs ${contigs} \\
         --fourcac ${fourcac} --genomad ${genomad} \\
@@ -88,9 +80,7 @@ process CHROMOSOME_CANDIDATES {
 
     script:
     """
-    # The four callers' chromosome calls, read from each caller's own canonical
-    # table rather than from a FASTA copy of its calls. One row per called
-    # contig, with the callers that called it.
+    # Each caller's own canonical table, not a FASTA copy of its calls
     merge_chromosome_candidates.py \\
         --sample ${meta.sample} \\
         --fourcac ${fourcac} --genomad ${genomad} \\

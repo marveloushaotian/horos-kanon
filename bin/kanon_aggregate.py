@@ -1,25 +1,5 @@
 #!/usr/bin/env python3
-"""Join every sample's abundance and presence test into one sparse table, with the calls.
-
-Four columns are added to each sample's abundance fields:
-  structurally_divergent  1 for a record the seam rule tested, that passed the
-                          coverage screen and failed the rule: something nearly
-                          identical to it is in the sample, but at least one of
-                          its junctions is not.
-  on_sample_chromosome    1 when a screened virus record's sequence sits on one
-                          of the sample's own chromosome contigs. The mark is
-                          positive only: 0 is not evidence of a free phage.
-  passes_boundary_lrt     from the sample's presence test, for a plasmid-only
-                          screened record; not_tested otherwise.
-  called                  present in the sample. A plasmid-only record passes
-                          all three rules; any other plasmid or virus record
-                          passes the screen and the seam rule. not_determined
-                          when the sample's EM or presence test did not
-                          converge, not_applicable on chromosome rows.
-
-A record a sample's table lacks has no estimate there, which is not a zero. A
-sample whose status is not complete has no calls.
-"""
+"""Join every sample's abundance and presence test into one sparse table with the calls"""
 
 import argparse
 import csv

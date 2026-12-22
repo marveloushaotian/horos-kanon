@@ -1,28 +1,5 @@
 #!/usr/bin/env python3
-"""Score every method on the same positives and the same negatives.
-
-The unit is one (sample, reference record) pair. A record is present in the
-truth when the molecules it came from were simulated at a depth of at least
---truth-depth, so a record nobody sequenced deeply enough to see is not counted
-as a miss.
-
-Two things make the comparison a comparison:
-
-- **The same pairs.** Every method is scored over the pairs the reference and
-  the truth define, not over the pairs it happens to report. A method that
-  reports nothing for a record is calling it absent.
-- **A sweep, not a cutoff.** Each method is re-judged at every threshold of its
-  own statistic, and the threshold it was published with is marked. A difference
-  between two methods at their published thresholds is then separable from a
-  difference between the methods themselves -- and when two recipes trace the
-  same line, the line says they are the same recipe at different cutoffs.
-
-Abundance error is compared pairwise and only on the records both methods
-called: a method cannot be penalised for the abundance of a record it did not
-report, and the median relative error |estimate / truth - 1| and the bias
-median(log2(estimate / truth)) are reported separately, because a method can be
-precise and systematically low at once.
-"""
+"""Score every method on the same positives and the same negatives"""
 
 import argparse
 import csv
@@ -94,8 +71,8 @@ def read_kanon(directory):
             for row in csv.DictReader(f, delimiter='\t'):
                 if 'chromosome' in row['categories']:
                     continue
-                # Kanon's own rule: the screen, the seam rule and the boundary
-                # test. Its sweep below re-judges the screen's threshold only.
+                # The sweep below re-judges the screen's threshold only, with the
+                # seam rule and the boundary test as they are
                 called = row.get('high_coverage_screen') == '1' and row.get('passes_seam_rule') in ('1', 'not_tested')
                 rows[row['reference_id']] = dict(
                     called=called,
@@ -180,14 +157,12 @@ def main():
                          recall=f'{100 * recall:.2f}' if tp + fn else 'NA',
                          published='1' if published else '0'))
 
-    # Kanon: its own rules, re-judged over the breadth threshold
     for threshold in SWEEP:
         calls = {sample: {record: row['called'] and row['statistic'] >= threshold
                           for record, row in rows_of.items()}
                  for sample, rows_of in kanon.items()}
         add('Kanon', threshold, calls, threshold == 0.95)
 
-    # The published recipes: the same alignments, each at every threshold
     for recipe in recipes:
         name, kind, statistic = recipe['name'], recipe['kind'], recipe['statistic']
         published = float(recipe['published_threshold'])
@@ -219,7 +194,6 @@ def main():
         writer.writeheader()
         writer.writerows(rows)
 
-    # Abundance, pairwise, on the records both called at their published rule
     def estimates(source, statistic, threshold):
         out = {}
         for sample, rows_of in source.items():

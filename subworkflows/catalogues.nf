@@ -1,6 +1,4 @@
-// The three catalogues, in the order their decisions depend on each other:
-// virus first, then the plasmid tiers that it bars records from, then the
-// chromosome contigs that are what neither catalogue accounts for.
+// The three catalogues, in the order their decisions depend on each other
 
 include { VIRUS_CATALOGUE; CIRCULAR_PLASMID_CATALOGUE; LINEAR_PLASMID_CATALOGUE; PLASMID_CATALOGUE; CHROMOSOME_CATALOGUE; RECORD_FLAGS } from '../modules/catalogues.nf'
 

@@ -1,27 +1,5 @@
 #!/usr/bin/env python3
-"""Build Kanon's reference: exact sequence objects with shared category provenance.
-
-A reference object is a sequence, not a record. Identical sequences become one
-object -- in either strand, and in any rotation for circles -- so an exact
-plasmid-virus duplicate is one object carrying both labels instead of two
-records competing for the same reads. The estimate is then of the sequence, and
-`aliases.tsv` says which record each object stands for.
-
-Topology comes first, because it decides what "identical" means: a record is
-circular if its own step called it circular, or after cutting a terminal repeat
-whose length lies within the configured bounds. A trimmed provirus keeps its
-ends and stays linear -- its ends are the host junction, not an origin.
-
-Three handlings come from the record flags:
-  phix_control  the spike-in control leaves the reference entirely
-  votu          a virus record that is not its vOTU representative is redirected
-                to the representative's object; an object with a plasmid member
-                always stays
-  terminal repeat as above
-
-Outputs: reference.fasta, objects.tsv (id, length, circular, categories, members),
-aliases.tsv (source_id, reference_id, category, via) and reference_summary.json.
-"""
+"""Build Kanon's reference: exact sequence objects with shared category provenance"""
 
 import argparse
 import csv
@@ -147,9 +125,8 @@ def main():
             flag.get('votu_representative') == '1',
             row.get('sample', ''))
 
-    # An object is named after its first plasmid member, else its first vOTU
-    # representative: a plasmid object keeps its cluster id, and a virus-only
-    # object keeps its representative's id.
+    # Named after its first plasmid member, else its first vOTU representative,
+    # so a plasmid object keeps its cluster id
     kept = {}
     for key, entry in entries.items():
         names = [m for m in entry['members'] if m['category'] == 'plasmid']

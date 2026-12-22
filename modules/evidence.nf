@@ -1,7 +1,4 @@
-// Evidence about the candidates that Horos reads. None of these tools
-// normalises anything across its input, so sharding them changes wall clock
-// only -- except IMG/PR scoring, whose geNomad pass is calibrated on one
-// sample's circles and therefore runs per sample.
+// Evidence about the candidates that Horos reads as features
 
 process CHECKV {
     tag "${meta.sample}"
@@ -17,8 +14,7 @@ process CHECKV {
 
     script:
     """
-    # One pass over both populations: the virus candidates and the circles. It
-    # is the virus line's only filter; viralVerify belongs to the plasmid line.
+    # One pass over both populations, and the virus line's only filter
     zcat ${sequences} > input.fna
     if [ ! -s input.fna ]; then
         printf 'contig_id\\tcontig_length\\tprovirus\\tcheckv_quality\\tcompleteness\\tcontamination\\tviral_genes\\thost_genes\\n' \\
@@ -80,8 +76,8 @@ process VIRALVERIFY {
 
     script:
     """
-    # viralVerify can return Plasmid only for a record that hit a model it was
-    # trained on, so a record with no gene is Uncertain by construction.
+    # Plasmid is reachable only for a record that hit a trained model, so a
+    # record with no gene is Uncertain by construction
     zcat ${circles} > circles.fasta
     viralverify -f circles.fasta -o out --hmm ${pfam_hmm} -t ${task.cpus} -p \\
         > ${meta.sample}.viralverify.log 2>&1
@@ -112,11 +108,8 @@ process IMGPR_SCORE {
 
     script:
     """
-    # One job per sample: geNomad's score calibration estimates composition from
-    # its whole input, and the model reads scores calibrated on one sample's
-    # circles. The criteria are IMG/PR's -- mobility genes, hallmarks, spacer
-    # hits, terminal repeats, gene sharing with a plasmid protein set -- each
-    # against a fixed reference release.
+    # One job per sample, because geNomad's calibration estimates composition
+    # from its whole input
     score_imgpr_candidates.py \\
         --sample ${meta.sample} --circles ${circles} \\
         --genomad-db ${genomad_db} --spacer-db ${spacer_db} \\
@@ -133,8 +126,8 @@ process IMGPR_SCORE {
     """
 }
 
-// plasmidCC classifies each record on its own but loads a ~55 GB Centrifuge
-// index, so one run covers a batch of samples and the hits are split back.
+// plasmidCC classifies each record on its own but loads one large index, so a
+// run covers a batch of samples
 process PLASMIDCC {
     tag "batch ${batch}"
     conda 'bioconda::plasmidcc=1.0.1'
@@ -150,7 +143,7 @@ process PLASMIDCC {
     script:
     """
     # Input traps: the input must end in .fasta, -o must exist, and -l 999 keeps
-    # 1,000 bp contigs.
+    # contigs of 1 kb
     plasmidcc_batch.py --samples '${samples.collect { it.sample }.join(",")}' \\
         --linear-dir linear --circles-dir circles \\
         --db ${plasmidcc_db} --threads ${task.cpus} \\

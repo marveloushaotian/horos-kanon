@@ -1,6 +1,4 @@
-// The catalogues. One rule decides what is viral, and it is the same rule that
-// bars a record from the plasmid catalogue, so the pipeline has one definition
-// of viral. Phage outranks plasmid; a conflict is published, not deleted.
+// The virus, plasmid and chromosome catalogues, and the record flags the reference reads
 
 process VIRUS_CATALOGUE {
     tag "cohort"
@@ -17,9 +15,7 @@ process VIRUS_CATALOGUE {
 
     script:
     """
-    # Members are the records CheckV placed at Complete, High-quality or
-    # Medium-quality. A provirus is published trimmed to its viral region, so
-    # its host flanks reach no annotation and no read mapping.
+    # A provirus is published trimmed, so its host flanks reach no read mapping
     build_virus_catalogue.py --candidates-dir candidates --checkv-dir checkv \\
         --fasta virus_catalogue.fasta.gz --trimmed virus_catalogue_trimmed.fasta.gz \\
         --records virus_catalogue_records.tsv.gz
@@ -50,9 +46,7 @@ process CIRCULAR_PLASMID_CATALOGUE {
 
     script:
     """
-    # Nested tiers: t1 conservative, t2 adds default, t3 adds relaxed. A called
-    # circle the virus catalogue holds goes to the conflict table as a possible
-    # phage-plasmid instead of a tier.
+    # A called circle the virus catalogue holds goes to the conflict table, not a tier
     split_catalogue_tiers.py --kind circles \\
         --scores ${scores} --sequences ${sequences} \\
         --virus-records ${virus_records} --virus-fasta ${virus_fasta} \\
@@ -91,19 +85,8 @@ process LINEAR_PLASMID_CATALOGUE {
 
     script:
     """
-    # Each sample's t3 contigs are searched against that same sample's circles
-    # -- the admitted plasmid circles and the virus catalogue's circles in one
-    # pass -- each circle doubled so an origin-spanning contig aligns
-    # contiguously. Within one sample only: another sample's circle is a
-    # different sampling event, and removing a record by it would destroy an
-    # observation rather than a duplicate. The restriction is applied in the
-    # search itself, because -max_target_seqs truncates by rank during the search.
-    #
-    # Two identity numbers, deliberately different: the BLAST identity
-    # (${blast_identity}) is a prefilter that drops weak HSPs, and the decision
-    # is average nucleotide identity over the whole merged alignment
-    # (${min_ani}). Coverage (${min_coverage}) is of the contig's own length and
-    # is not 1.0, because assembly ends carry ragged sequence.
+    # Within one sample only, applied in the search itself because
+    # -max_target_seqs truncates by rank during the search
     split_catalogue_tiers.py --kind linear \\
         --scores ${scores} --sequences ${sequences} \\
         --virus-records ${virus_records} --virus-fasta ${virus_fasta} \\
@@ -145,11 +128,8 @@ process PLASMID_CATALOGUE {
 
     script:
     """
-    # This step decides nothing of its own: every record keeps the tier its
-    # owning step gave it, confidence is the strictest tier it reached, and
-    # sequence_kind keeps circles and linear contigs apart. Nothing is
-    # deduplicated: the same plasmid seen in 40 subjects is 40 observations.
-    # Records whose only genes are rRNA are flagged rna_only and go no further.
+    # This step decides nothing of its own, and nothing is deduplicated: one
+    # plasmid seen in many subjects is many observations
     join_plasmid_catalogue.py \\
         --circular-table ${circular_table} --circular-dir circular \\
         --linear-table ${linear_table} --linear-dir linear \\
@@ -181,12 +161,7 @@ process CHROMOSOME_CATALOGUE {
 
     script:
     """
-    # Every contig gets one class: in_plasmid_catalogue, in_virus_catalogue,
-    # accounted_for_by_a_circle, model_plasmid_call, undetermined,
-    # no_chromosome_call or chromosome. A chromosome contig needs a low Horos
-    # score (below the length bin's chromosome cutoff) and a chromosome call
-    # from at least one caller. This runs no tool. It is contig level and
-    # sample-specific: it is not a genome catalogue.
+    # Contig level and sample-specific, so it is not a genome catalogue
     build_chromosome_catalogue.py \\
         --sample ${meta.sample} --contigs ${contigs} \\
         --chromosome-candidates ${chromosome_candidates} --scores ${scores} \\
@@ -222,13 +197,8 @@ process RECORD_FLAGS {
 
     script:
     """
-    # Every special handling of a catalogue record sits in one table, one row per
-    # record and one column per handling; the catalogues stay as built.
-    #   phix_control         the sequencing spike-in control
-    #   terminal_repeat_bp   a linear record whose longest terminal repeat lies
-    #   relabelled_circular  within ${repeat_min}-${repeat_max} bp is treated as circular
-    #   votu                 vOTUs at ${votu_min_ani}% ANI over ${votu_min_tcov}% coverage (MIUViG)
-    # A column that does not apply to a record's catalogue holds NA.
+    # One row per record and one column per handling, so the catalogues stay as
+    # built; a column that does not apply to a record's catalogue holds NA
     build_record_flags.py \\
         --plasmid-table ${plasmid_table} --plasmid-fasta ${plasmid_fasta} \\
         --virus-records ${virus_records} --virus-fasta ${virus_fasta} \\

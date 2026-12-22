@@ -1,26 +1,5 @@
 #!/usr/bin/env python3
-"""Co-abundance across a window of one subject's samples.
-
-A plasmid and its host rise and fall together, and a plasmid shared between
-hosts does not. The feature is the behaviour of a contig's abundance across the
-samples of one subject, which is why the unit is a window of that subject's time
-series and not a single sample.
-
-Three steps:
-
-1. The window's contigs are pooled and dereplicated by containment with
-   `cd-hit-est -c 0.99 -aS 0.9`: a contig joins a longer representative it is at
-   least 99% identical to over at least 90% of its own length. Without this the
-   same contig assembled at two time points would be two series. The memory
-   limit is set rather than left at 0, because an unlimited word table makes
-   some pools run for hours.
-2. Every sample's reads are counted on the representatives.
-3. The features are computed per representative and given to each member: how
-   many samples of the window carry it, its mean and maximum depth there, how
-   its depth correlates with the window's total, and how far its depth is from
-   the sample's median -- the quantity that separates a multi-copy plasmid from
-   the chromosome it sits beside.
-"""
+"""Co-abundance features across a window of one subject's samples"""
 
 import argparse
 import csv
@@ -115,7 +94,6 @@ def main():
             members[member] = current
             cluster_members[current].append(member)
 
-    # Read counts of every sample on the representatives
     counts = defaultdict(dict)
     lengths = {}
     for sample in samples:
@@ -134,7 +112,6 @@ def main():
                 lengths[name] = length
                 counts[name][sample] = dict(count=count, mean=mean, covered=covered)
 
-    # Per sample, the median depth over the representatives it covers
     medians = {}
     for sample in samples:
         values = [entry[sample]['mean'] for entry in counts.values()

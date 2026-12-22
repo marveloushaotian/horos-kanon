@@ -1,16 +1,5 @@
 #!/usr/bin/env python3
-"""Turn Horos's presets into the catalogue's nested tiers, and set the conflicts aside.
-
-The tiers are nested by construction: t1 is what the conservative preset
-admitted, t2 adds the default preset, t3 adds the relaxed one. A record is in
-every tier at or below the strictest one it reached, so a count at t2 includes
-t1 and the three tiers are a single ladder rather than three sets.
-
-Phage outranks plasmid: a called record the virus catalogue holds goes to the
-conflict table as a possible phage-plasmid instead of into a tier. It is listed,
-not deleted -- a phage-plasmid is a real thing and the conflict is the evidence
-for it.
-"""
+"""Turn Horos's presets into the catalogue's nested tiers, and set the conflicts aside"""
 
 import argparse
 import csv

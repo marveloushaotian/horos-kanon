@@ -1,21 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble one sample's Horos feature table from everything computed about it.
-
-The model's features come from six places, each with its own unit of work:
-  the sample      sequence composition, coding structure, depth, RNA genes,
-                  single-copy markers, assembly-graph structure, and the
-                  per-contig classifiers (geNomad, 4CAC, PlasX, PLASMe, Platon,
-                  RFPlasmid, DeepMicroClass)
-  a group         PlasMAAG, which normalises across samples
-  a window        co-abundance across one subject's samples
-  a batch         CRISPR spacer hits
-  a batch         plasmidCC
-  the candidates  CheckV, plasmidVerify, viralVerify and IMG/PR, for circles
-This step only joins them, on the record id, and writes the columns the feature
-list names in the order it names them. A source that did not run for this sample
-leaves its columns empty, which the scoring step reads as NaN -- the value it had
-in training.
-"""
+"""Assemble one sample's Horos feature table from every step that measured it"""
 
 import argparse
 import csv

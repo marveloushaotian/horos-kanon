@@ -1,20 +1,5 @@
 #!/usr/bin/env python3
-"""Estimate every reference source of one sample jointly, and run the coverage screen.
-
-The estimate is one joint EM over plasmid, virus and chromosome objects, so a
-fragment that fits a plasmid and a chromosome equally well is divided between
-them instead of being given to whichever won a tie-break. The first fit removes
-individually assessed objects below --minimum-fragments; objects the data cannot
-separate keep their uncertainty; one refit follows.
-
-Three columns are decisions and three are not:
-  high_coverage_screen   breadth over the whole record, or over the core region
-                         of a multi-member cluster's representative, reaches the
-                         record's threshold, with at least one assigned fragment
-  passes_seam_rule       carried from the evidence bundle's seam.tsv.gz
-  individually_supported the first fit gave the record its own fragments
-A call is made by kanon_aggregate.py, which has the boundary test as well.
-"""
+"""Estimate one sample's reference sources jointly, and run the coverage screen"""
 
 import argparse
 import collections

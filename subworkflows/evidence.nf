@@ -1,6 +1,4 @@
-// Evidence about the candidates. CheckV scores the virus candidates and the
-// circles in one pass: the virus line admits from both, and Horos reads the
-// circles' grades as features.
+// Evidence about the candidates, which the virus line and Horos both read
 
 include { CHECKV; PLASMIDVERIFY; VIRALVERIFY; IMGPR_SCORE; PLASMIDCC } from '../modules/evidence.nf'
 

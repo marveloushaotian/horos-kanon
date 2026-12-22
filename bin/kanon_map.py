@@ -1,36 +1,5 @@
 #!/usr/bin/env python3
-"""Align one sample's reads and write the compact fragment evidence Kanon estimates from.
-
-Six things happen here, in this order.
-
-1. **Cache the distinct read sequences.** Metagenomes repeat reads, and a read
-   sequence has the same placements wherever it came from, so each distinct
-   sequence is searched once and every fragment keeps its multiplicity. The
-   cached copy carries flat Q40, because the placement set, not the base quality,
-   is what is reused.
-2. **Search both ends independently** with Bowtie2 `-a`, against the plasmid and
-   virus objects and against the sample's own chromosome contigs. The first pass
-   admits exact matches only; the ends it leaves unplaced get a second, relaxed
-   search. Mate pairing is applied afterwards, because an end whose mate failed
-   is still evidence about the object it aligns to.
-3. **Filter to eligible alignments**: at least 80 aligned bases, at least 90%
-   identity over the aligned part, and at most a fifth of the read soft-clipped.
-4. **Compare best scores globally.** An end's placements are the ones at its best
-   eligible score across all three sources together, with every tie kept. This
-   is the step a per-read tie-break gets wrong: a read that fits a plasmid and a
-   chromosome equally well belongs to both until the mixture says otherwise.
-5. **Build fragment compatibility classes.** A fragment's class is the set of
-   objects where both ends can sit in a compatible orientation within the insert
-   limit, with the multiplicity of compatible placements per object. Fragments
-   with the same class are counted together.
-6. **Breadth and the seam test.** Breadth is the fraction of the object covered
-   by the spans of eligible placements, globally and over the core region. The
-   seam test then counts, for every tested position of every screened record,
-   the read pairs that cross it -- while the cached sequences still exist.
-
-A best score is the best alignment the search found: `-a` does not prove
-exhaustive enumeration, and the output says so rather than implying it.
-"""
+"""Align one sample's reads and write the fragment evidence Kanon estimates from"""
 
 import argparse
 import gzip

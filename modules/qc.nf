@@ -1,6 +1,4 @@
-// Quality control: adapter and quality trimming, then host read removal.
-// Every later step reads these reads, and the fragment count of the QC output is
-// the denominator of Kanon's abundance.
+// Trimming and host read removal, whose fragment count is Kanon's abundance denominator
 
 process QC {
     tag "${meta.sample}"

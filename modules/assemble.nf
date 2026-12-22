@@ -1,5 +1,4 @@
-// Assembly. METASPADES is the assembly every other step reads; the three
-// circular assemblers recover closed sequences the contig graph does not report.
+// Assembly, and the three circular assemblers that recover what the contig graph does not
 
 process METASPADES {
     tag "${meta.sample}"

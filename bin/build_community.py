@@ -1,36 +1,5 @@
 #!/usr/bin/env python3
-"""Draw one simulated community from a real metagenome template.
-
-A benchmark whose communities are drawn from a parametric distribution answers a
-question about that distribution. These take their composition from a real
-metagenome: the template gives the species and their abundances, and the genomes
-come from complete assemblies with their own plasmids, so the plasmid truth is
-known rather than assumed.
-
-What the design holds:
-
-  1-3 strains per species   a species represented by one strain reaches depths
-                            where the assembler's error correction stalls, which
-                            is an artefact of the simulation and not of the data
-  measured copy numbers     plasmid copy numbers are drawn from measured
-                            distributions, not set to one
-  filled background         a species with no complete genome is filled with a
-                            representative genome that competes for reads and is
-                            not scored. Dropping those species instead would
-                            leave a community of culturable species only, which
-                            is easier than the real sample in exactly the way
-                            that matters
-  shared hosts             when one host carries several scored plasmids, the
-                            host's abundance is divided between them before the
-                            copy numbers are applied, so one host cannot
-                            dominate the plasmid reads
-  induced prophages        a small share of prophages is induced, and a
-                            sequencing spike-in is added, because real samples
-                            have both and both compete for reads
-
-The output is the genome table, the abundance distribution and the per-record
-truth the scoring step reads.
-"""
+"""Draw one simulated community from a real metagenome template"""
 
 import argparse
 import csv

@@ -1,15 +1,5 @@
 #!/usr/bin/env python3
-"""Run plasmidCC once over a batch of samples and split its hits back per sample.
-
-plasmidCC classifies each record on its own, but loading its Centrifuge index
-costs about 55 GB whatever the input, so one run covers a batch and every record
-gets the call a per-sample run would have given it. Records are named
-`<sample>__<record>` for the run and the names are stripped afterwards.
-
-Input traps this works around: the input file must end in .fasta, the output
-directory must exist before the run, and `-l 999` is what keeps 1,000 bp contigs
-(the option is exclusive).
-"""
+"""Run plasmidCC once over a batch of samples and split its hits back per sample"""
 
 import argparse
 import csv

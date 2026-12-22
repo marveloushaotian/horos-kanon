@@ -1,5 +1,4 @@
-// The read-mapping benchmark: simulate, run every method on the same reads
-// against the same reference, score them on the same (sample, record) pairs.
+// Simulate, run every method on the same reads, score them on the same pairs
 
 include { SIMULATE_COMMUNITY; SIMULATE_READS; COMPARATOR_MAPPING; COMPARATOR_KMER; SCORE_METHODS; PLOT_BENCHMARK } from '../modules/benchmark.nf'
 include { KANON } from './kanon.nf'

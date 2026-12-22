@@ -1,21 +1,5 @@
 #!/usr/bin/env python3
-"""CRISPR spacer hits per record, over a batch of co-abundance windows.
-
-A spacer is a record of a past infection: a host that carries a spacer matching a
-sequence met that sequence. Spacers match plasmids as well as phages, so the
-count is evidence that the sequence is mobile, not that it is viral.
-
-The collection is streamed as reads through one index of all the windows'
-representatives, so the whole collection is read once per batch rather than once
-per window. The search is `--end-to-end --score-min L,-6,0 -N 1 -L 20 -k 100`:
-a spacer is short, so the alignment must be end to end, and a few mismatches are
-expected because a protospacer drifts.
-
-`-k 100` caps the alignments kept per spacer. The cap is part of the feature,
-not an implementation limit: the model was trained on counts with the same cap,
-and a record at the cap is reported as being at the cap rather than as having
-exactly 100 spacers.
-"""
+"""CRISPR spacer hits per record, over a batch of co-abundance windows"""
 
 import argparse
 import gzip

@@ -1,6 +1,4 @@
-// MobMess clustering of the plasmid catalogue, at the published thresholds. It
-// gives Kanon its reference: one representative per cluster, and the cluster
-// membership the core-region rule needs.
+// Clustering of the plasmid catalogue, which gives Kanon its reference
 
 process MOBMESS_ANI {
     tag "shard ${shard}"
@@ -16,8 +14,7 @@ process MOBMESS_ANI {
 
     script:
     """
-    # Tiled all-against-all alignment: one shard of the sequence pairs, so the
-    # cohort's catalogue does not need one job.
+    # One shard of the sequence pairs, so a whole catalogue does not need one job
     mobmess_tiled_ani.py --sequences ${sequences} \\
         --shard ${shard} --shards ${shards} \\
         --min-similarity ${min_similarity} --min-coverage ${min_coverage} \\
@@ -48,12 +45,8 @@ process MOBMESS_CLUSTER {
 
     script:
     """
-    # ${min_similarity} identity over ${min_coverage} of the shorter sequence is
-    # both the dereplication and the containment rule, as published. One run
-    # produces both structures, star and clique. Each cluster's representative
-    # is the member with the highest mean stored identity to all other members,
-    # among candidates with direct support to every member; ties go to the
-    # original representative and then to lexical id order.
+    # The representative is the member closest to all the others, not the longest:
+    # the longest would put sequence in the reference most of the cluster lacks
     mobmess_cluster.py --sequences ${sequences} --ani-dir ani \\
         --min-similarity ${min_similarity} --min-coverage ${min_coverage} \\
         --partition mobmess_star_partition.tsv.gz \\

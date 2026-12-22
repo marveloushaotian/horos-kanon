@@ -1,23 +1,5 @@
 #!/usr/bin/env python3
-"""The IMG/PR plasmid criteria for one sample's circles, and their score.
-
-Five criteria, each a yes or no about one circle, and their sum:
-
-  mobility        a plasmid mobility gene: a relaxase, a coupling protein, a
-                  type IV secretion ATPase or a replication initiator
-  hallmark        a viral hallmark gene, which counts against the circle
-  spacers         a CRISPR spacer matches it: something met this sequence
-  terminal_repeat a direct terminal repeat, which a phage genome often has
-  gene_sharing    proteins shared with a curated plasmid collection
-
-The geNomad pass runs per sample, on that sample's circles alone, because its
-score calibration estimates composition from its whole input: scores calibrated
-on one sample's circles are what the model was trained on, and the same circles
-inside a cohort-wide run would get different scores.
-
-Each reference is a fixed release, named by the parameter that points at it, so
-a score can be reproduced.
-"""
+"""The IMG/PR plasmid criteria for one sample's circles, and their score"""
 
 import argparse
 import csv
@@ -114,7 +96,6 @@ def main():
                 capture_output=True, text=True)
             spacers.update(line.strip() for line in result.stdout.splitlines() if line.strip())
 
-        # oriT, and proteins shared with the plasmid collection
         orit = set()
         if shutil.which('blastn'):
             result = subprocess.run(

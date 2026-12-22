@@ -1,12 +1,6 @@
 #!/usr/bin/env nextflow
 
-// Horos, a plasmid calling model, and Kanon, joint read-mapping quantification
-// of plasmids and viruses, with its benchmark.
-//
-//   nextflow run main.nf -profile conda --samplesheet samples.csv
-//   nextflow run main.nf -entry HOROS     --samplesheet samples.csv
-//   nextflow run main.nf -entry KANON     --samplesheet samples.csv --plasmid_catalogue ...
-//   nextflow run main.nf -entry BENCHMARK --benchmark_design design.csv
+// Entry points of the Horos and Kanon pipeline, its parameters and its input checks
 
 include { ASSEMBLY                  } from './subworkflows/assembly.nf'
 include { CLASSIFY                  } from './subworkflows/classify.nf'
@@ -16,7 +10,7 @@ include { CATALOGUES                } from './subworkflows/catalogues.nf'
 include { KANON     as KANON_STAGE  } from './subworkflows/kanon.nf'
 include { BENCHMARK as BENCHMARK_STAGE } from './subworkflows/benchmark.nf'
 
-// Reads to catalogues: everything Horos needs and Horos itself.
+// Reads to catalogues: everything Horos needs and Horos itself
 workflow HOROS {
 
     main:
@@ -92,7 +86,7 @@ workflow HOROS {
     chromosomes   = CATALOGUES.out.chromosomes
 }
 
-// An existing catalogue and the reads: calls and abundance.
+// An existing catalogue and the reads: calls and abundance
 workflow KANON {
 
     main:
@@ -120,7 +114,7 @@ workflow KANON {
     abundance = KANON_STAGE.out.abundance
 }
 
-// Reads to calls: Horos, then Kanon on what it catalogued.
+// Reads to calls: Horos, then Kanon on what it catalogued
 workflow ALL {
 
     main:
@@ -140,7 +134,7 @@ workflow ALL {
     abundance = KANON_STAGE.out.abundance
 }
 
-// Simulate communities, run every method on them, score them.
+// Simulate communities, run every method on them, score them
 workflow BENCHMARK {
 
     main:
@@ -173,12 +167,8 @@ workflow {
     }
 }
 
-// ---------------------------------------------------------------------------
-// Input
-
-// One row per sample. `subject` groups a time series: co-abundance is computed
-// over windows of one subject's samples, and samples of one subject are never
-// independent units.
+// `subject` groups a time series: co-abundance is computed over windows of one
+// subject's samples, and those samples are not independent units
 def readSamplesheet() {
     if (!params.samplesheet) {
         error('--samplesheet is required')

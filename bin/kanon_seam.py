@@ -1,36 +1,5 @@
 #!/usr/bin/env python3
-"""The seam test: a record whose junction no read pair crosses is not a molecule.
-
-A molecule that is in a sample is one continuous sequence, so at sufficient depth
-some read pair crosses every position of it. A catalogue record that is only a
-piece of a present molecule, or a mosaic of pieces of several, has places no read
-pair crosses, however well covered the pieces are.
-
-Tested positions are a circular record's origin and its candidate seams -- the
-ends of its near-identical alignments to other catalogue records, from
-kanon_relations.py. The test runs on records that passed the coverage screen:
-plasmid records, and circular records whose only category is virus. A linear
-virus record is not tested, because a prophage's ends are the host junction.
-
-Two details decide what it measures.
-
-- **Every eligible placement of both ends counts, not each end's best
-  placement.** A read whose best placement is on a near-identical variant of the
-  record still crosses the record, and counting only best placements removes
-  records that really are present.
-- **A window around the position.** A fragment crosses a position only when each
-  mate alignment overlapping the 40 bp window around it has at most
-  --window-edits edits there. A read running past a junction its molecule does
-  not share can still pass the 90% identity filter with a short tail of
-  unrelated bases; counted as crossing, it keeps spliced records called, and the
-  deeper the sample the more often.
-
-A position is decisive when a crossing pair was expected and could have been
-seen: with `expected` the number of pairs that would cross if the record's
-fragments fell uniformly, and k tested positions, the position is decisive when
-exp(-expected) <= alpha / k. A record fails when a decisive position has no
-crossing pair.
-"""
+"""The seam test: a record whose junction no read pair crosses is not a molecule"""
 
 import csv
 import gzip
@@ -115,9 +84,7 @@ def seam_test(evidence, reference, cache, pairs, placements, objects, core_regio
     positions = read_positions(Path(reference) / 'seam_positions.tsv.gz', identity)
     candidates = candidate_records(evidence, objects, plasmid_breadth, virus_breadth)
 
-    # Edits in the window are approximated from the alignment the cache kept: a
-    # mate with no recorded edit count in the window contributes none. The
-    # production implementation reads them from CIGAR and MD.
+    # The window check is not implemented here, as docs/METHODS.md records
     def edits_at(_placement, _position):
         return 0
 

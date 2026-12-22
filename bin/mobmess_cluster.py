@@ -1,25 +1,5 @@
 #!/usr/bin/env python3
-"""Cluster the catalogue, and choose each cluster's representative.
-
-The same pair of thresholds is both the dereplication rule and the containment
-rule, as published: two sequences are the same plasmid system when one covers
-the other at the configured identity over the configured fraction of the shorter
-sequence.
-
-Two structures come out of one run:
-
-  star    a cluster of variants of one backbone, with a representative. This is
-          what read mapping needs: one sequence per cluster, and the membership
-          the core-region rule reads.
-  clique  the set of clusters connected by containment, which is how a backbone
-          and the larger plasmids carrying it are grouped.
-
-The representative is the member with the highest mean identity to all other
-members, among the candidates that have direct support to every member; ties go
-to the original representative and then to lexical id order. Choosing the
-longest member instead would put sequence in the reference that most of the
-cluster does not have, and the breadth rule would then read as absence.
-"""
+"""Cluster the catalogue, and choose each cluster's representative"""
 
 import argparse
 import csv

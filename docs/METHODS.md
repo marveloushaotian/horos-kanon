@@ -169,8 +169,10 @@ that a sample's own chromosomes compete for the reads a plasmid record would
 otherwise collect, and it is not a genome catalogue.
 
 **Record flags**: every special handling in one table, one row per record and
-one column per handling — the sequencing spike-in control, a terminal repeat
-that makes a linear record circular, and the vOTU a virus record belongs to. The
+one column per handling — the sequencing spike-in control (at least 95% of
+the record's length aligned at 97% identity to phiX174), a terminal repeat
+between 20 and 1,000 bp that makes a linear record circular, and the vOTU a
+virus record belongs to (95% identity over 85% of the shorter record). The
 catalogues stay as built; the reference reads this table.
 
 ## Kanon
@@ -189,7 +191,9 @@ of two records competing for the same reads. Topology comes first, because it
 decides what "identical" means. A trimmed provirus keeps its ends and stays
 linear: its ends are the host junction, not an origin. `aliases.tsv` has one row
 per source record and says how it got there — `sequence`, `votu`, or
-`phix_control` with reference id `NA`.
+`phix_control` with reference id `NA`. An object is named after its first
+plasmid member, else after its first vOTU representative, so a plasmid object
+keeps its cluster id and a virus-only object keeps its representative's id.
 
 Two tables support the presence rules: the candidate seam positions of every
 plasmid record, and the core regions of multi-member clusters.
@@ -204,7 +208,16 @@ chromosome equally well belongs to both until the mixture says otherwise. A best
 score is the best alignment the search found; `-a` does not prove exhaustive
 enumeration.
 
-**Estimation.** One EM over all three source categories, with monotone SQUAREM
+**Estimation.** A fragment compatibility class is the set of objects a fragment
+aligns to equally well, with a multiplicity per object — the number of
+compatible placements — and the mixture gives a class the probability
+`sum_n theta_n * m_n / length_n`. Fragments with the same class are counted
+together, so the estimate is over classes rather than over reads. Objects that
+only ever appear together in the same classes form one component: their
+fragments can be moved between them without changing the likelihood, so the
+estimate belongs to the component and no member of it is removed for being small.
+
+One EM over all three source categories, with monotone SQUAREM
 acceleration of the same mixture likelihood. The first fit removes individually
 assessed members below one assigned fragment; objects the data cannot separate
 keep their uncertainty and are never removed, because the estimate belongs to
@@ -313,4 +326,6 @@ simplified here, and this is the list:
 
 The trained model files are released with the paper. Until they are in the model
 directory, `horos_score.py` stops instead of scoring, rather than falling back to
-an untrained model.
+an untrained model. It also checks every file the model manifest lists against
+the manifest before it scores anything: a model file that is not the one the
+thresholds were measured on would give scores the presets do not describe.

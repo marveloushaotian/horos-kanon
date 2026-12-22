@@ -1,19 +1,6 @@
 #!/usr/bin/env Rscript
-# Recall against precision for every method of one benchmark part.
-#
-# Each method is one line: the same alignments re-decided at every value of its
-# own threshold, with every other part of its rule fixed. One point marks the
-# threshold the method was published with, and the method's name is written
-# beside that point. A method swept along a different kind of threshold -- a read
-# count rather than a coverage fraction -- belongs in its own figure, because a
-# line through two kinds of cutoff compares nothing.
-#
-# The plotting frame is square: recall and precision are the same kind of
-# quantity, so the eye should read a diagonal as a trade-off of equal weight.
-#
-# Appearance and export come from one shared helper rather than from settings
-# written here; point UH_PLOT_R at it. Without it this script stops instead of
-# drawing a figure in some other style.
+# Recall against precision for every method of one benchmark part
+# Appearance and export come from the shared plotting helper named by UH_PLOT_R
 
 suppressPackageStartupMessages({
   library(ggplot2)
@@ -56,9 +43,7 @@ published <- sweep |> filter(published)
 stopifnot(nrow(published) == n_distinct(published$method))
 
 methods <- sort(unique(sweep$method))
-# Kanon takes the first fill colour of the shared palette; the published recipes
-# follow in the order the sweep lists them, so a method keeps its colour across
-# every figure of the set
+# Fixed order, so a method keeps its colour across every figure of the set
 colours <- setNames(uh_colours(length(methods)), c("Kanon", setdiff(methods, "Kanon")))
 
 figure <- ggplot(sweep, aes(recall, precision, colour = method)) +

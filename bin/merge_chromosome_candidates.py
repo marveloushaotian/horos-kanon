@@ -1,14 +1,5 @@
 #!/usr/bin/env python3
-"""Collect the chromosome calls of the four callers that make them.
-
-4CAC, geNomad, Platon and PlasMAAG each label contigs chromosomal. Each caller's
-own canonical table is read, not a FASTA copy of its calls, and the output has
-one row per called contig with the callers that called it.
-
-Nothing here decides that a contig is a chromosome: the chromosome catalogue
-needs a low Horos score as well, and a contig in the plasmid or virus catalogue
-is accounted for there whatever a caller said.
-"""
+"""Collect the chromosome calls of the four callers that make them"""
 
 import argparse
 import csv

@@ -1,5 +1,4 @@
-// The read-mapping benchmark: simulated communities with per-read-pair ground
-// truth, every method scored on the same positives and negatives.
+// The benchmark's simulation, its comparators and its scoring
 
 process SIMULATE_COMMUNITY {
     tag "${unit.id}"
@@ -15,12 +14,8 @@ process SIMULATE_COMMUNITY {
 
     script:
     """
-    # The community composition of one sample is taken from a real metagenome
-    # template, with 1-3 strains per species, plasmid copy numbers drawn from
-    # measured distributions, a share of prophages induced and a sequencing
-    # spike-in added. Species with no complete genome are filled with
-    # representative genomes that compete for reads and are not scored, because
-    # dropping them would leave a community of culturable species only.
+    # Species with no complete genome are filled with background genomes that
+    # compete for reads and are not scored, as docs/METHODS.md explains
     build_community.py --unit ${unit.id} --template ${template} \\
         --genomes ${genomes} --seed ${unit.seed} \\
         --output ${unit.id}_community
@@ -48,10 +43,8 @@ process SIMULATE_READS {
 
     script:
     """
-    # CAMISIM with ART, each template's error profile trained on its own reads
-    # and the read-pair count taken from it. The truth is per read pair, so a
-    # record's truth depth is the sum of the depths of the molecules it came
-    # from.
+    # The error profile and the read-pair count come from the template itself,
+    # so neither is a default
     simulate_reads.py --unit ${unit.id} --community ${community} \\
         --size-gbp ${depth_gbp} --read-length ${read_length} --seed ${unit.seed} \\
         --threads ${task.cpus} \\
@@ -68,7 +61,7 @@ process SIMULATE_READS {
 }
 
 // Every published recipe is a coverage threshold over the same alignments, so
-// one alignment per (sample, reference) serves the whole sweep.
+// one alignment per sample serves the whole sweep
 process COMPARATOR_MAPPING {
     tag "${unit.id}"
     conda 'bioconda::bowtie2=2.5.5 bioconda::coverm=0.6.1 bioconda::samtools=1.21'
@@ -111,9 +104,8 @@ process COMPARATOR_KMER {
 
     script:
     """
-    # Salmon, sylph, Mash screen and KMA each at their published defaults. Salmon
-    # reports no breadth of coverage, so it enters the comparison at one point,
-    # its published threshold of one read.
+    # Salmon reports no breadth of coverage, so it enters the comparison at one
+    # point rather than as a line
     run_comparator.py --tool ${tool} --unit ${unit.id} \\
         --r1 ${reads[0]} --r2 ${reads[1]} --reference ${reference} \\
         --threads ${task.cpus} --output ${unit.id}.${tool}.tsv.gz
@@ -141,12 +133,8 @@ process SCORE_METHODS {
 
     script:
     """
-    # The unit is one (sample, reference record) pair, and a record is present in
-    # the truth at depth >= ${truth_depth}. Every method is scored over a sweep
-    # of its own threshold on exactly the same pairs, and each recipe's published
-    # threshold is marked, so a difference between methods is not a difference of
-    # cutoffs. Abundance error is compared only on the records both methods
-    # called, pairwise.
+    # Every method is scored on exactly the same pairs and over a sweep of its own
+    # threshold, so a difference between methods is not a difference of cutoffs
     score_benchmark.py --part ${part} \\
         --truth-dir truth --kanon-dir kanon \\
         --coverage-dir coverage --kmer-dir kmer \\
@@ -178,8 +166,7 @@ process PLOT_BENCHMARK {
 
     script:
     """
-    # One line per method across its own thresholds, one point per method at the
-    # threshold it was published with.
+    # One line per method across its own thresholds, one point at its published one
     plot_precision_recall.R --sweep ${sweep} --abundance ${abundance} \\
         --output ${part}.precision_recall.png
     """

@@ -1,17 +1,5 @@
 #!/usr/bin/env python3
-"""Collect the virus calls of four callers into one candidate set per sample.
-
-4CAC, geNomad, VIBRANT and VirSorter2 each call viral sequences on the same
-assembly. Every record takes its sequence from the assembly, so a call is a
-contig or an interval of one, never a caller's own copy of the sequence.
-
-A call is not always a whole contig: an excised provirus is an interval, one
-contig can yield several, and the callers name them differently (a fragment
-suffix, a `||N_partial` suffix). Intervals of one contig that overlap are
-merged, and the record keeps the callers that produced it, so an absent or
-excluded caller removes only its own evidence. This set is not a decision: it is
-what CheckV scores, and only CheckV's grade admits a record to the catalogue.
-"""
+"""Collect the virus calls of four callers into one candidate set per sample"""
 
 import argparse
 import csv
@@ -114,7 +102,6 @@ def main():
     with gzip.open(a.fasta, 'wt') as fasta, a.table.open('w') as table:
         table.write('record_id\tsample\tcontig\tstart\tend\tlength\tsources\trecord_class\n')
         for contig in sorted(calls):
-            # Merge overlapping intervals of one contig, keeping every caller
             intervals = sorted(calls[contig].items())
             merged = []
             for (start, end), sources in intervals:

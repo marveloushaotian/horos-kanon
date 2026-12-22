@@ -1,6 +1,4 @@
-// Horos: the features, and the score. Four stages, because the features have
-// three different natural units -- the sample, a window of one subject's
-// samples, and a batch of windows -- and the score needs all of them.
+// The four stages of Horos: features, co-abundance, spacers and the score
 
 process HOROS_FEATURES {
     tag "${meta.sample}"
@@ -19,8 +17,7 @@ process HOROS_FEATURES {
     script:
     """
     # The thread counts are part of the model's input, not a resource choice:
-    # bwa mem's batch size grows with the thread count, so they stay the ones
-    # the model's features were computed with.
+    # the aligner's batch size grows with them
     horos_features.py \\
         --sample ${meta.sample} \\
         --assembly-dir ${assembly} \\
@@ -47,9 +44,8 @@ process HOROS_FEATURES {
     """
 }
 
-// Co-abundance over a window of one subject's samples. Two of its features are
-// counts that grow with the window, so the window stays the size the model was
-// trained with rather than a whole subject.
+// Two co-abundance features are counts that grow with the window, so the window
+// stays the size the model was trained with
 process HOROS_COABUNDANCE {
     tag "${window}"
     conda 'bioconda::cd-hit=4.8.1 bioconda::coverm=0.6.1 conda-forge::python=3.12'
@@ -64,12 +60,8 @@ process HOROS_COABUNDANCE {
 
     script:
     """
-    # The window's contigs are dereplicated by containment (cd-hit-est -c 0.99
-    # -aS 0.9: a contig joins a longer representative it is >= 99% identical to
-    # over >= 90% of its own length), every sample's reads are counted on the
-    # representatives, and a member contig takes its representative's counts.
     # -M is set, not 0: without a limit some pools collapse the word table and
-    # run for hours.
+    # run for hours
     horos_coabundance.py \\
         --window ${window} --samples '${samples.collect { it.sample }.join(",")}' \\
         --features-dir features --reads-dir reads \\
@@ -91,8 +83,7 @@ process HOROS_COABUNDANCE {
     """
 }
 
-// One spacer job per batch of windows: the spacer collection is streamed once
-// through one index rather than once per window.
+// One spacer job per batch of windows, so the collection is streamed once per batch
 process HOROS_SPACERS {
     tag "batch ${batch}"
     conda 'bioconda::bowtie2=2.5.5 conda-forge::python=3.12'
@@ -107,9 +98,8 @@ process HOROS_SPACERS {
 
     script:
     """
-    # bowtie2 --end-to-end --score-min L,-6,0 -N 1 -L 20 -k 100, the search the
-    # model was trained with. -k 100 caps the alignments kept per spacer and
-    # says nothing about the rest; the cap is part of the feature.
+    # -k 100 caps the alignments kept per spacer and says nothing about the rest;
+    # the cap is part of the feature
     horos_spacers.py \\
         --batch ${batch} --coabundance-dir coab \\
         --spacer-db ${spacer_db} --threads ${task.cpus} \\
@@ -142,10 +132,8 @@ process HOROS_SCORE {
 
     script:
     """
-    # Two feature tables are assembled from everything that was computed about
-    # this sample, then scored with the frozen models. A sample that was in no
-    # PlasMAAG group is scored with the PlasMAAG columns missing: missing values
-    # are NaN here, as they were in training.
+    # A sample that was in no PlasMAAG group keeps those columns missing, which
+    # is NaN here as it was in training
     horos_feature_table.py --sample ${meta.sample} --kind linear \\
         --features ${features} --coabundance ${coabundance} --spacers ${spacers} \\
         --plasmidcc ${plasmidcc} --evidence ${evidence} \\

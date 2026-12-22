@@ -1,5 +1,4 @@
-// Reads to assembly: QC, metaSPAdes, and the three circular assemblers whose
-// closed sequences the contig graph does not report.
+// Reads to assembly, circles included
 
 include { QC } from '../modules/qc.nf'
 include { METASPADES; METAPLASMIDSPADES; SCAPP; DOMCYCLE } from '../modules/assemble.nf'

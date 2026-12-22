@@ -1,18 +1,5 @@
 #!/usr/bin/env python3
-"""The boundary likelihood-ratio test: is a screened plasmid record needed by the mixture?
-
-For every plasmid-only record that passed the coverage screen, the record is
-removed and only the records sharing a fragment class with it are refitted; all
-others are held at the full fit. The statistic is twice the log-likelihood loss,
-an upper bound on the fully refitted statistic, compared with the 95% point of
-the 0.5*chi2_0 + 0.5*chi2_1 boundary mixture -- the null sits on the boundary of
-the parameter space, so the usual chi2_1 point would be conservative.
-
-A record with fragments compatible with it alone passes outright: removing it
-would leave those fragments unexplained. Virus, chromosome and multi-category
-records are not assessed, because the virus catalogue keeps near-identical
-copies the test cannot separate.
-"""
+"""The boundary likelihood-ratio test of every screened plasmid record"""
 
 import argparse
 import csv
@@ -83,10 +70,8 @@ class Mixture:
 
 
 def squarem(mixture, theta, free, tolerance, max_updates):
-    """The production solver, capped by EM updates rather than iterations.
-
-    `free` is the mask of objects the refit may move; the rest keep their value.
-    """
+    """The same solver, capped by EM updates rather than iterations"""
+    # `free` masks the objects the refit may move; the rest keep their value
     theta = theta.copy()
     calls = 0
     bound = 1.0

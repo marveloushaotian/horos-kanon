@@ -1,28 +1,5 @@
 #!/usr/bin/env python3
-"""Collapse the three circular assemblers' output into one candidate set per sample.
-
-Four things happen here, and each of them is a decision:
-
-1. **The terminal repeat comes off first.** metaplasmidSPAdes emits the circle
-   plus k bases; SCAPP and DomCycle emit the bare circle. Without the strip the
-   same circle from two tools never collapses, because their sequences differ by
-   that overhang.
-2. **The circle is canonicalised** by rotation and strand: of every rotation of
-   the sequence and of its reverse complement, the lexicographically smallest is
-   the identity. Two assemblers that opened the same circle at different places
-   then give the same hash.
-3. **A floor.** Circles shorter than --min-length, measured after the strip, are
-   dropped and counted. Both gene-content verifiers classify by gene content, so
-   a record with no gene is uncertain by construction.
-4. **The circle is reopened** in its largest gene-free stretch, found with one
-   Prodigal pass, because no downstream tool accepts a circular input and
-   whichever base comes first loses the gene spanning it. Identity is
-   unaffected: the id stays on the canonical form, and the rotation is recorded
-   as publication_offset.
-
-Each source is independent: a missing or empty assembler removes only its own
-evidence, and a sample with no circle is a valid empty result.
-"""
+"""Collapse the three circular assemblers' output into one candidate set per sample"""
 
 import argparse
 import gzip
@@ -33,8 +10,7 @@ import tempfile
 from pathlib import Path
 
 COMPLEMENT = str.maketrans('ACGTNacgtn', 'TGCANtgcan')
-# metaplasmidSPAdes emits the circle plus k bases, with k the last k of its
-# assembly; SCAPP and DomCycle emit the bare circle.
+# metaplasmidSPAdes emits the circle plus k bases, SCAPP and DomCycle the bare circle
 OVERHANG = {'metaplasmidspades': 'k', 'scapp': 0, 'domcycle': 0}
 
 
@@ -91,11 +67,8 @@ def canonical(sequence):
 
 
 def gene_free_opening(sequence, work):
-    """The midpoint of the largest stretch with no predicted gene.
-
-    One Prodigal pass over the doubled sequence, so a gene spanning the origin is
-    seen as one gene and not as two fragments.
-    """
+    """The midpoint of the largest stretch with no predicted gene"""
+    # The sequence is doubled, so a gene spanning the origin is one gene
     if shutil.which('prodigal') is None or len(sequence) < 200:
         return 0
     doubled = sequence + sequence

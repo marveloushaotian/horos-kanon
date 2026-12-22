@@ -1,24 +1,5 @@
 #!/usr/bin/env python3
-"""Every special handling of a catalogue record, in one table.
-
-One row per record and one column per handling, so the catalogues stay as built
-and the reference knows what to do with each record:
-
-  phix_control         the sequencing spike-in control, found by aligning each
-                       record to phiX174: at least 95% of its length at 97%
-                       identity. It leaves the reference.
-  terminal_repeat_bp   a linear record whose longest terminal repeat lies within
-  relabelled_circular  the configured bounds is treated as circular: the repeat
-                       is an assembly artefact of a closed molecule, and leaving
-                       it in would double-count the reads over it.
-  votu                 virus records clustered at the species-level standard
-  votu_representative  (95% ANI over 85% of the shorter record). Read mapping
-                       enters the representatives only, because the catalogue
-                       keeps near-identical copies the alignment cannot separate.
-  rna_only             carried from the plasmid catalogue.
-
-A column that does not apply to a record's catalogue holds NA.
-"""
+"""Every special handling of a catalogue record, in one table"""
 
 import argparse
 import csv

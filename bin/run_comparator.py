@@ -1,15 +1,5 @@
 #!/usr/bin/env python3
-"""Run one k-mer or pseudoalignment comparator at its published defaults.
-
-Each tool is run as its own documentation says to run it, and its own statistic
-is reported: Salmon's read count, sylph's containment ANI, Mash screen's
-containment and KMA's template coverage. Nothing is re-scaled to look like
-breadth of coverage, because a method's detection rule is part of the method.
-
-Salmon reports no breadth of coverage. It therefore enters the comparison at one
-point -- its published threshold of one read -- rather than as a line, and the
-benchmark says so instead of inventing a sweep for it.
-"""
+"""Run one k-mer or pseudoalignment comparator at its published defaults"""
 
 import argparse
 import csv

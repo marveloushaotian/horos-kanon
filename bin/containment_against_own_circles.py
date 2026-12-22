@@ -1,35 +1,5 @@
 #!/usr/bin/env python3
-"""Which linear records a circle from their own sample already accounts for.
-
-Each sample's linear records are searched against that same sample's circles --
-the admitted plasmid circles and the virus catalogue's circles in one pass --
-with every circle doubled, so a contig spanning the circle's origin aligns
-contiguously instead of as two partial hits.
-
-Four points, each of them a decision:
-
-- **One pass over both kinds of circle.** Searching only the plasmid circles
-  would leave a contig that is part of a viral circle in the tiers as a plasmid
-  candidate. One pass lets the circle that matches it best explain it, and
-  `best_circular_class` says which kind did.
-- **Within one sample only.** The catalogue's unit is one record per sample, and
-  another sample's circle is a different sampling event, so letting it remove a
-  record would destroy an observation rather than a duplicate. In a longitudinal
-  cohort part of what a cross-sample rule removes is the same subject at another
-  time point, which is persistence, not redundancy. The restriction is applied
-  in the search itself, not to its output, because -max_target_seqs truncates by
-  rank during the search.
-- **Two identity numbers, deliberately different.** --blast-identity is a search
-  prefilter that drops weak local alignments; the decision is average nucleotide
-  identity over the whole merged alignment (--min-ani), which is what "95% ANI"
-  means in the species-level standards. The prefilter must stay below the
-  decision or it removes the alignments the average exists to weigh.
-- **Four outcomes.** contained (both thresholds pass), partial (only part of the
-  contig aligns: a chimera, a mosaic sharing one module, or a plasmid-chromosome
-  junction), divergent (aligns end to end but too far apart in sequence: a
-  relative, not the same molecule) and independent (nothing aligned). Only
-  `contained` leaves the tiers.
-"""
+"""Which linear records a circle of their own sample already accounts for"""
 
 import argparse
 import csv
@@ -80,11 +50,9 @@ def sample_of(record):
 
 
 def merged_identity(hits, query_length):
-    """Average nucleotide identity over the merged alignment, and its coverage.
-
-    Overlapping local alignments are merged on the query, so a base counted
-    twice does not inflate either number; identity is weighted by aligned length.
-    """
+    """Average nucleotide identity over the merged alignment, and its coverage"""
+    # Overlapping alignments are merged on the query, so a base counted twice
+    # inflates neither number
     intervals = sorted((min(h['q_start'], h['q_end']), max(h['q_start'], h['q_end']), h) for h in hits)
     covered = []
     matched = aligned = 0.0
@@ -180,8 +148,8 @@ def main():
             outcome, ani, coverage, kind = outcomes.get(record, ('independent', 0.0, 0.0, 'NA'))
             writer.writerow([record, sample_of(record), outcome, f'{ani:.4f}', f'{coverage:.4f}', kind])
 
-    # Nothing is deleted: both sides are published, and the containment table
-    # says which is which. Only `contained` leaves the tiers.
+    # Nothing is deleted: both sides are published, and only `contained`
+    # leaves the tiers
     kept = {record for record, (outcome, *_rest) in outcomes.items() if outcome != 'contained'}
     for tier in TIERS:
         source = a.linear.parent / a.linear.name.replace('_t3.fasta.gz', f'_{tier}.fasta.gz')

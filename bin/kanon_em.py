@@ -1,34 +1,11 @@
 #!/usr/bin/env python3
-"""The fragment-mixture EM of Kanon, with monotone SQUAREM extrapolation.
-
-A fragment compatibility class is a set of reference objects a fragment aligns
-to equally well, with a multiplicity `m` per object (the number of distinct
-placements). The mixture gives a class the probability
-
-    P(class) = sum_n theta_n * m_n / length_n
-
-and EM allocates each class's fragments across its members in proportion to it.
-Extrapolated steps are accepted only when they are no worse than two ordinary
-EM updates, so the fit stays monotone in the likelihood.
-
-Reference: Varadhan and Roland (2008), doi:10.1111/j.1467-9469.2007.00585.x.
-
-This file is a library; kanon_quantify.py and kanon_presence_lrt.py import it.
-"""
+"""The fragment-mixture EM of Kanon, with monotone SQUAREM extrapolation"""
 
 import math
 
 
 def fit(classes, lengths, allowed=None, max_iterations=20000, tolerance=1e-7, initial=None):
-    """Allocate fragments over the objects of `classes`.
-
-    classes:  [{'count': float, 'members': [(object, multiplicity), ...]}, ...]
-    lengths:  {object: length in bases}
-    allowed:  objects the refit may use; the rest are held out
-    initial:  a starting point, e.g. the first fit's assignment
-
-    Returns the assignment, the fit's state, and what it does not prove.
-    """
+    """Allocate fragments over the objects of each class: [{count, members: [(object, multiplicity)]}]"""
     import numpy as np
 
     kept = []
@@ -144,14 +121,9 @@ def fit(classes, lengths, allowed=None, max_iterations=20000, tolerance=1e-7, in
 
 
 def identifiability(classes, lengths, assigned):
-    """Group objects the data cannot separate.
-
-    Objects that only ever appear together in the same classes are one
-    component: their fragments can be moved between them without changing the
-    likelihood. Such a component keeps its uncertainty and is never removed for
-    being below a fragment threshold -- the estimate is of the group, not of a
-    member.
-    """
+    """Group objects the data cannot separate"""
+    # Objects appearing only in the same classes can trade fragments without
+    # changing the likelihood, so the estimate is of the group
     signature = {}
     for i, row in enumerate(classes):
         if not float(row['count']):

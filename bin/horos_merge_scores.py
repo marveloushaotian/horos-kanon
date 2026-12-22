@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""Merge the per-sample Horos scores into the cohort tables the catalogues admit from.
-
-Record ids carry the sample, the kind and the body: `S001|circ|f1387688e0b7` for
-a circle and `S001|lin|NODE_1020_length_4776_cov_4.4` for a contig. Sample
-first, kind explicit, body last, so circular and linear records separate without
-a lookup, and only immutable facts go into an id -- tier, class and verdict
-change when a rule changes and live in the tables.
-"""
+"""Merge the per-sample Horos scores into the cohort tables the catalogues admit from"""
 
 import argparse
 import csv

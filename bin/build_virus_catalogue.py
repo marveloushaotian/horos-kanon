@@ -1,21 +1,5 @@
 #!/usr/bin/env python3
-"""The virus catalogue: the candidates CheckV placed at medium quality or better.
-
-One rule decides membership -- CheckV's quality is Complete, High-quality or
-Medium-quality -- and it is the same rule that bars a record from the plasmid
-tiers, so the pipeline has one definition of viral.
-
-A provirus is published trimmed to its viral region, so its host flanks reach no
-annotation and no read mapping. Both files are written: `virus_catalogue.fasta`
-holds whole records, which the containment search needs, and
-`virus_catalogue_trimmed.fasta` holds the trimmed ones, which read mapping uses.
-
-CheckV's `Complete` is a tool quality label, not a count of biologically
-complete viral genomes: the circular candidates had their terminal overlap
-removed upstream, which removes their direct-terminal-repeat evidence, while
-other routes to `Complete` still apply. Circular origin and CheckV quality are
-reported in separate columns for that reason.
-"""
+"""The virus catalogue: the candidates CheckV placed at medium quality or better"""
 
 import argparse
 import csv

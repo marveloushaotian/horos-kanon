@@ -1,18 +1,5 @@
 #!/usr/bin/env python3
-"""The candidate seam positions of every plasmid record.
-
-A seam is a place where a record could be a join between pieces of other
-molecules: the ends of its near-identical alignments to another catalogue
-record. If the record is really in the sample, read pairs cross those positions;
-if the sample holds the relative instead, and the record is a chimera of it and
-something else, no pair crosses the junction.
-
-Alignments come from minimap2 against the reference itself, keeping those of at
-least --min-length bases at --identity or more, and both ends of each alignment
-become a tested position with that alignment's identity. A circle's origin is a
-tested position too and is added by the seam test itself, which knows the
-topology.
-"""
+"""The candidate seam positions of every plasmid record"""
 
 import argparse
 import csv
@@ -44,8 +31,7 @@ def main():
             if 'plasmid' in row['categories'].split(';'):
                 plasmid_objects.add(row['reference_id'])
 
-    # Every record against every other record. asm10 admits the divergence a
-    # 99%-identity rule has to see in order to reject it.
+    # asm10 admits the divergence a 99%-identity rule has to see to reject it
     result = subprocess.run(
         ['minimap2', '-x', 'asm10', '-c', '-t', str(a.threads), '-N', '200',
          str(fasta), str(fasta)],

@@ -1,6 +1,4 @@
-// The per-contig classifiers whose scores Horos reads. Each runs on the same
-// contig set, at the same length floor, so their calls can be reconciled contig
-// by contig. None of them decides anything on its own.
+// The per-contig classifiers and virus callers whose scores Horos reads
 
 process GENOMAD {
     tag "${meta.sample}"
@@ -17,9 +15,7 @@ process GENOMAD {
 
     script:
     """
-    # One end-to-end run with score calibration: the relaxed and conservative
-    # presets are derived from the same calibrated classification, so the three
-    # presets differ only in their cutoffs.
+    # One calibrated run: the three presets differ only in their cutoffs
     zcat ${contigs} | awk -v m=${min_length} '/^>/ { keep = 0; n = \$0; next }
         { if (!keep && length(\$0) >= m) { print n; keep = 1 } ; if (keep) print }' > input.fna
     genomad end-to-end \\
@@ -116,8 +112,7 @@ process PLASME {
 
     script:
     """
-    # The reported layer uses PLASMe's production thresholds; the table keeps
-    # every candidate's scores so a stricter layer needs no rerun.
+    # The table keeps every candidate's scores, so a stricter layer needs no rerun
     zcat ${contigs} > contigs.fasta
     PLASMe.py contigs.fasta ${meta.sample}.plasme.fna \\
         -d ${plasme_db} -c 0.9 -i 0.9 -p 0.5 -t ${task.cpus} \\
@@ -212,8 +207,7 @@ process DEEPMICROCLASS {
     """
 }
 
-// PlasMAAG normalises across a group of samples, so it runs per group and its
-// output is turned back into contig-level evidence for each member.
+// PlasMAAG normalises across a group of samples, so it runs per group
 process PLASMAAG {
     tag "${group}"
     conda 'bioconda::vamb=4.1.3'
@@ -228,8 +222,7 @@ process PLASMAAG {
 
     script:
     """
-    # PlasMAAG keeps its own published contig floor (${min_length} bp),
-    # independently of the pipeline's 1 kb.
+    # PlasMAAG keeps its own published contig floor, not the pipeline's
     vamb bin plasmaag --outdir ${group}_plasmaag --fasta_dir contigs --reads_dir reads \\
         -m ${min_length} -p ${task.cpus} \\
         > ${group}.plasmaag.log 2>&1
@@ -257,9 +250,8 @@ process VIBRANT {
 
     script:
     """
-    # The tool's own floors, -l 1000 -o 4, and no -virome: raising -l is exactly
-    # equivalent to filtering the output afterwards, and -virome admitted
-    # contigs the classifier had called plasmid.
+    # Raising -l is equivalent to filtering the output afterwards, and -virome
+    # admits contigs the classifier called plasmid
     zcat ${contigs} > contigs.fasta
     VIBRANT_run.py -i contigs.fasta -t ${task.cpus} -l 1000 -o 4 -no_plot -d ${vibrant_db} \\
         -folder out > ${meta.sample}.vibrant.log 2>&1
@@ -289,9 +281,8 @@ process VIRSORTER2 {
 
     script:
     """
-    # 0.5 is the author's deliberately loose cutoff, because CheckV follows.
-    # --keep-original-seq leaves the untrimmed sequence in the FASTA, so lengths
-    # are read from the FASTA and not from the score table's length column.
+    # The cutoff is loose because CheckV follows; --keep-original-seq leaves the
+    # untrimmed sequence, so lengths come from the FASTA and not the score table
     zcat ${contigs} > contigs.fasta
     virsorter run -i contigs.fasta -w out --min-length 1000 --min-score 0.5 \\
         --include-groups dsDNAphage,ssDNA --keep-original-seq -j ${task.cpus} \\

@@ -1,24 +1,5 @@
 #!/usr/bin/env python3
-"""One class for every contig of a sample, and the chromosome contigs as a FASTA.
-
-This step runs no tool. Every caller wrote its verdict during the per-sample
-band, Horos scored every record, and the two catalogues already took what they
-took; this reads them and gives each contig exactly one class:
-
-  in_plasmid_catalogue        the plasmid catalogue holds it
-  in_virus_catalogue          the virus catalogue holds it
-  accounted_for_by_a_circle   a circle of its own sample explains it end to end
-  model_plasmid_call          Horos called it, but no catalogue admitted it
-  undetermined                the score is between the chromosome cutoff and the
-                              plasmid thresholds: the model cannot tell
-  no_chromosome_call          below the cutoff, but no caller called it chromosome
-  chromosome                  below the cutoff and called by at least one caller
-
-The chromosome catalogue is contig level and sample-specific. It is not
-dereplicated and it is not a genome catalogue: it exists so that reads from a
-sample's own chromosomes compete for the fragments a plasmid record would
-otherwise collect.
-"""
+"""One class for every contig of a sample, and the chromosome contigs as a FASTA"""
 
 import argparse
 import csv

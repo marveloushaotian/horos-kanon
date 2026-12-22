@@ -1,19 +1,5 @@
 #!/usr/bin/env python3
-"""Simulate one community's reads, and write the per-record truth depth.
-
-The reads come from CAMISIM with ART. Two choices are the method:
-
-- **Each template's own error profile.** ART is trained on the reads of the
-  template the community came from, and the read-pair count is the template's,
-  so the error spectrum and the sequencing effort are the sample's rather than a
-  default.
-- **A quality floor of 0.** Raising the floor changes the error distribution the
-  profile describes, which is the thing being reproduced.
-
-The truth is per read pair: a record's truth depth is the summed depth of the
-molecules the pair came from, which is what the scoring step compares a method's
-estimate against.
-"""
+"""Simulate one community's reads, and write the per-record truth depth"""
 
 import argparse
 import csv

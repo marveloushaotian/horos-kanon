@@ -1,5 +1,4 @@
-// Horos. The features have three natural units -- the sample, a window of one
-// subject's samples, and a batch of windows -- and the score needs all three.
+// Horos, whose features have three units: the sample, a window and a batch
 
 include { HOROS_FEATURES; HOROS_COABUNDANCE; HOROS_SPACERS; HOROS_SCORE; HOROS_MERGE_SCORES } from '../modules/horos.nf'
 
@@ -66,10 +65,8 @@ workflow HOROS {
     summary        = HOROS_MERGE_SCORES.out.summary
 }
 
-// Deal a subject's samples, in timepoint order, into B = max(1, round(n / size))
-// windows -- sample k into window k mod B -- so every window spans the subject's
-// whole time series and holds about `size` samples. Two co-abundance features
-// are counts that grow with the window, so the window size is part of the model.
+// Dealt out in timepoint order, so every window spans the subject's whole time
+// series rather than one end of it
 def coabundanceWindows(subject, entries, size) {
     def ordered = entries.sort { a, b -> (a[0].timepoint as Integer) <=> (b[0].timepoint as Integer) }
     def count = Math.max(1, Math.round(ordered.size() / (size as double)) as int)

@@ -1,18 +1,5 @@
 #!/usr/bin/env python3
-"""The core region of every multi-member cluster's representative.
-
-A cluster's representative carries sequence its members do not. A sample that
-holds a member, not the representative, covers only the shared backbone, and a
-breadth rule over the whole representative would call it absent. The core region
-is the part every member of the cluster covers, and breadth over it is the
-second way to pass the coverage screen.
-
-A cluster with one member has no core region: its representative is the only
-sequence, and the whole-record breadth is the only question. An object that
-holds several representatives -- their sequences being identical, one a rotation
-or identical after a terminal-repeat cut -- takes the union of their clusters,
-since every member is a variant of that one sequence.
-"""
+"""The core region of every multi-member cluster's representative"""
 
 import argparse
 import csv
@@ -58,7 +45,6 @@ def fasta_records(path):
 def main():
     a = parse_args()
 
-    # Which object holds each plasmid record
     held = {}
     with (a.reference / 'aliases.tsv').open() as f:
         for row in csv.DictReader(f, delimiter='\t'):

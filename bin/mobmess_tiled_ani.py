@@ -1,14 +1,5 @@
 #!/usr/bin/env python3
-"""One shard of the all-against-all alignment the clustering reads.
-
-The catalogue is large enough that one alignment job would not finish, so the
-query sequences are split into shards by their sorted order. Sharding is exact:
-each pair is aligned on its own and nothing is normalised across the input, so
-the shard count changes wall clock only.
-
-Reported per pair: average nucleotide identity over the merged alignment and
-coverage of the shorter sequence, which is what the containment rule weighs.
-"""
+"""One shard of the all-against-all alignment the clustering reads"""
 
 import argparse
 import csv
