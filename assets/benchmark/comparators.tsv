@@ -1,0 +1,10 @@
+name	kind	statistic	published_threshold	doi	note
+He2024	mapping	breadth_of_coverage	0.55	10.1038/s41467-024-47506-y	Alignment plus a breadth-of-coverage threshold; named for the study that used the recipe, not for a tool.
+Yu2024	mapping	breadth_of_coverage	0.95	10.1016/j.chom.2024.02.003	As above, at a stricter threshold.
+Zorea2024	mapping	breadth_of_coverage	0.70	10.1038/s41467-024-47272-x	As above.
+Fernandez-Pato2025	mapping	breadth_of_coverage	0.75	10.1016/j.celrep.2025.115731	As above.
+Stockdale2022	mapping	breadth_of_coverage	0.10	10.1038/s41598-022-13313-y	As above, at the loosest threshold of the five.
+Salmon	kmer	reads	1	10.1038/nmeth.4197	Selective alignment and EM; reports no breadth of coverage, so it enters the comparison at one point.
+sylph	kmer	containment_ani	0.95	10.1038/s41587-024-02412-y	k-mer containment; its own detection rule.
+MashScreen	kmer	containment	0.95	10.1186/s13059-019-1841-x	Containment screen.
+KMA	mapping	template_coverage	0.95	10.1186/s12859-018-2336-6	k-mer seeding with alignment extension.
