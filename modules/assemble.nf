@@ -108,7 +108,8 @@ process SCAPP {
 
 process DOMCYCLE {
     tag "${meta.sample}"
-    conda 'bioconda::domcycle=1.0'
+
+    // No conda package: README, Requirements
 
     input:
     tuple val(meta), path(contigs), path(reads)

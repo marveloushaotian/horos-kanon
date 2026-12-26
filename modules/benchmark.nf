@@ -31,7 +31,7 @@ process SIMULATE_COMMUNITY {
 
 process SIMULATE_READS {
     tag "${unit.id}"
-    conda 'bioconda::camisim=1.3 bioconda::art=2026.06.05'
+    conda 'bioconda::art=2016.06.05 conda-forge::python=3.12'
 
     input:
     tuple val(unit), path(community)

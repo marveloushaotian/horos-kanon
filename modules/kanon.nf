@@ -61,7 +61,7 @@ process KANON_REFERENCE {
 // The sample's own chromosome contigs compete for reads as a sample-specific index
 process KANON_MAP {
     tag "${meta.sample}"
-    conda 'bioconda::bowtie2=2.5.5 bioconda::samtools=1.21 conda-forge::python=3.12 conda-forge::numpy conda-forge::pysam'
+    conda 'bioconda::bowtie2=2.5.5 bioconda::samtools=1.21 conda-forge::python=3.12 conda-forge::numpy bioconda::pysam'
 
     input:
     tuple val(meta), path(reads), path(chromosomes)

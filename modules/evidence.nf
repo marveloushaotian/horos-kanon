@@ -37,7 +37,7 @@ process CHECKV {
 
 process PLASMIDVERIFY {
     tag "${meta.sample}"
-    conda 'bioconda::viralverify=1.1 bioconda::prodigal=2.6.3 bioconda::hmmer=3.4'
+    conda 'bioconda::prodigal=2.6.3 bioconda::hmmer=3.4'
 
     input:
     tuple val(meta), path(circles)
@@ -130,7 +130,8 @@ process IMGPR_SCORE {
 // run covers a batch of samples
 process PLASMIDCC {
     tag "batch ${batch}"
-    conda 'bioconda::plasmidcc=1.0.1'
+
+    // No conda package: README, Requirements
 
     input:
     tuple val(batch), val(samples), path(linear, stageAs: 'linear/*'), path(circles, stageAs: 'circles/*')
