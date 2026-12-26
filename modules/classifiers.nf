@@ -46,7 +46,8 @@ process GENOMAD {
 
 process FOURCAC {
     tag "${meta.sample}"
-    conda 'bioconda::4cac=1.0'
+
+    // No conda package: README, Requirements
 
     input:
     tuple val(meta), path(assembly)
@@ -72,7 +73,8 @@ process FOURCAC {
 
 process PLASX {
     tag "${meta.sample}"
-    conda 'bioconda::plasx=1.1.0'
+
+    // No conda package: README, Requirements
 
     input:
     tuple val(meta), path(contigs)
@@ -100,7 +102,8 @@ process PLASX {
 
 process PLASME {
     tag "${meta.sample}"
-    conda 'bioconda::plasme=1.1'
+
+    // No conda package: README, Requirements
 
     input:
     tuple val(meta), path(contigs)
@@ -133,6 +136,7 @@ process PLATON {
 
     input:
     tuple val(meta), path(contigs)
+    val platon_db
 
     output:
     tuple val(meta), path("${meta.sample}.platon.tsv.gz"), emit: table
@@ -141,7 +145,7 @@ process PLATON {
     script:
     """
     zcat ${contigs} > contigs.fasta
-    platon --db \$PLATON_DB --threads ${task.cpus} --output out contigs.fasta \\
+    platon --db ${platon_db} --threads ${task.cpus} --output out contigs.fasta \\
         > ${meta.sample}.platon.log 2>&1
     gzip -c out/contigs.tsv > ${meta.sample}.platon.tsv.gz
     """
@@ -210,7 +214,8 @@ process DEEPMICROCLASS {
 // PlasMAAG normalises across a group of samples, so it runs per group
 process PLASMAAG {
     tag "${group}"
-    conda 'bioconda::vamb=4.1.3'
+
+    // No conda package: README, Requirements
 
     input:
     tuple val(group), val(samples), path(contigs, stageAs: 'contigs/*'), path(reads, stageAs: 'reads/*')

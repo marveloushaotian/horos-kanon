@@ -14,8 +14,10 @@ include { BENCHMARK as BENCHMARK_STAGE } from './subworkflows/benchmark.nf'
 workflow HOROS {
 
     main:
-    checkParams(['genomad_db', 'plasx_db', 'plasme_db', 'plasmidcc_db', 'spacer_db',
-                 'checkv_db', 'pfam_hmm', 'deepmicroclass_model'])
+    checkParams(['genomad_db', 'plasx_db', 'plasme_db', 'platon_db', 'plasmidcc_db', 'spacer_db',
+                 'checkv_db', 'pfam_hmm', 'deepmicroclass_model',
+                 'imgpr_spacer_db', 'imgpr_orit_db', 'imgpr_plsdb_db']
+                + (params.skip_virus_callers ? [] : ['vibrant_db', 'virsorter2_db']))
     samples = readSamplesheet()
 
     ASSEMBLY(samples, params.host_index ?: '', params.circular_min_length)
@@ -99,12 +101,13 @@ workflow KANON {
         [meta, path]
     }
 
+    // A value channel, not a path: the catalogue is read by every sample's task
     KANON_STAGE(
-        file(params.plasmid_catalogue, checkIfExists: true),
-        file(params.plasmid_catalogue.replace('.fasta.gz', '.tsv.gz'), checkIfExists: true),
-        file(params.virus_catalogue, checkIfExists: true),
-        file(params.virus_catalogue.replace('.fasta.gz', '_records.tsv.gz'), checkIfExists: true),
-        file(params.record_flags, checkIfExists: true),
+        channel.value(file(params.plasmid_catalogue, checkIfExists: true)),
+        channel.value(file(params.plasmid_catalogue.replace('.fasta.gz', '.tsv.gz'), checkIfExists: true)),
+        channel.value(file(params.virus_catalogue, checkIfExists: true)),
+        channel.value(file(params.virus_catalogue.replace('.fasta.gz', '_records.tsv.gz'), checkIfExists: true)),
+        channel.value(file(params.record_flags, checkIfExists: true)),
         samples,
         chromosomes,
         params.kanon_relations_shards,
@@ -138,22 +141,28 @@ workflow ALL {
 workflow BENCHMARK {
 
     main:
-    checkParams(['benchmark_design', 'benchmark_reference'])
+    checkParams(['benchmark_design', 'benchmark_reference', 'plasmid_catalogue', 'virus_catalogue',
+                 'record_flags', 'chromosome_catalogue_dir'])
     design = channel.fromPath(params.benchmark_design, checkIfExists: true)
         .splitCsv(header: true, strip: true)
         .map { row -> checkDesignRow(row) }
 
-    reference = file(params.benchmark_reference, checkIfExists: true)
+    reference = channel.value(file(params.benchmark_reference, checkIfExists: true))
+
+    // The same key as the simulated reads, or the join in KANON matches nothing
     chromosomes = channel.fromPath("${params.chromosome_catalogue_dir}/*.chromosome.fasta.gz")
-        .map { f -> [[sample: f.name.replace('.chromosome.fasta.gz', '')], f] }
+        .map { f ->
+            def id = f.name.replace('.chromosome.fasta.gz', '')
+            [[sample: id, subject: id, timepoint: 0], f]
+        }
 
     BENCHMARK_STAGE(
         design,
         reference,
-        file(params.plasmid_catalogue, checkIfExists: true),
-        file(params.virus_catalogue, checkIfExists: true),
-        file("${params.virus_catalogue}".replace('.fasta.gz', '_records.tsv.gz'), checkIfExists: true),
-        file(params.record_flags, checkIfExists: true),
+        channel.value(file(params.plasmid_catalogue.replace('.fasta.gz', '.tsv.gz'), checkIfExists: true)),
+        channel.value(file(params.virus_catalogue, checkIfExists: true)),
+        channel.value(file("${params.virus_catalogue}".replace('.fasta.gz', '_records.tsv.gz'), checkIfExists: true)),
+        channel.value(file(params.record_flags, checkIfExists: true)),
         chromosomes,
     )
 }

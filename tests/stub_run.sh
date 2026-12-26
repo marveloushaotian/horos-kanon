@@ -27,8 +27,45 @@ done
     echo "S004,P02,90,${data}/S004_1.fastq.gz,${data}/S004_2.fastq.gz"
 } > "${data}/samplesheet.csv"
 
-cd "${root}"
-nextflow run main.nf -entry HOROS -profile test,stub --outdir "${outdir}/horos" -ansi-log false
-nextflow run main.nf -profile test,stub --outdir "${outdir}/all" -ansi-log false
+# An existing catalogue for KANON, and two simulated communities for BENCHMARK
+catalogue="${data}/catalogue"
+mkdir -p "${catalogue}/chromosomes"
+printf '>S001|linear|NODE_1\nACGT\n' | gzip > "${catalogue}/plasmid.fasta.gz"
+printf '>S001|virus|NODE_2\nACGT\n' | gzip > "${catalogue}/virus.fasta.gz"
+printf 'record\tlength\n' | gzip > "${catalogue}/plasmid.tsv.gz"
+printf 'record\tlength\n' | gzip > "${catalogue}/virus_records.tsv.gz"
+printf 'record\n' | gzip > "${catalogue}/record_flags.tsv.gz"
+for name in S001 S002 S003 S004 B001 B002; do
+    printf '>NODE_3\nACGT\n' | gzip > "${catalogue}/chromosomes/${name}.chromosome.fasta.gz"
+done
+printf 'species\trelative_abundance\n' > "${data}/template.tsv"
+printf 'species\tgenome_id\tpath\tplasmids\tscored\n' > "${data}/genomes.tsv"
+{
+    echo 'id,part,seed,template,genomes'
+    echo "B001,simulation,1,${data}/template.tsv,${data}/genomes.tsv"
+    echo "B002,simulation,2,${data}/template.tsv,${data}/genomes.tsv"
+} > "${data}/design.csv"
 
-echo "Stub outputs are in ${outdir}"
+# Each run has its own launch directory, because two cannot share one session lock
+declare -a pids=() entries=(HOROS ALL KANON BENCHMARK)
+for entry in "${entries[@]}"; do
+    launch="${outdir}/${entry}"
+    mkdir -p "${launch}"
+    (
+        cd "${launch}"
+        nextflow run "${root}/main.nf" -entry "${entry}" -profile test,stub -stub-run \
+            --outdir "${launch}/results" -ansi-log false > "${launch}/run.log" 2>&1
+    ) &
+    pids+=($!)
+done
+
+failed=0
+for i in "${!entries[@]}"; do
+    if wait "${pids[$i]}"; then
+        echo "${entries[$i]}: ok"
+    else
+        echo "${entries[$i]}: failed, see ${outdir}/${entries[$i]}/run.log" >&2
+        failed=1
+    fi
+done
+exit "${failed}"

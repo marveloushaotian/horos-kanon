@@ -16,7 +16,7 @@ workflow CLASSIFY {
     FOURCAC(assembly)
     PLASX(contigs, params.plasx_db)
     PLASME(contigs, params.plasme_db)
-    PLATON(contigs)
+    PLATON(contigs, params.platon_db)
     RFPLASMID(contigs)
     DEEPMICROCLASS(contigs, params.deepmicroclass_model ?: '')
 
