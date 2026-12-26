@@ -32,6 +32,4 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
-.claude/
-CLAUDE.md
 *.swp

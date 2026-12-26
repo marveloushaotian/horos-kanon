@@ -15,8 +15,9 @@ Two methods for plasmids in short-read metagenomes, in one Nextflow pipeline:
   boundary likelihood-ratio test — decide what counts as present.
 
 The pipeline also runs the **read-mapping benchmark**: simulated communities
-with per-read-pair ground truth, Kanon and seven published read-mapping recipes
-scored on the same positives and negatives, in detection and in abundance.
+with per-read-pair ground truth, Kanon, five published read-mapping recipes and
+four other tools scored on the same positives and negatives, in detection and
+in abundance.
 
 > **Status: pre-submission.** The code here is a Nextflow port of the Snakemake
 > workflow the methods were developed in. The trained Horos model files and the
@@ -98,21 +99,36 @@ S003,P02,30,/data/S003_1.fastq.gz,/data/S003_2.fastq.gz
 
 | Profile | For |
 | --- | --- |
-| `conda` | each process installs its own pinned environment |
-| `apptainer` | each process runs in its own container |
+| `conda` | each process installs its own pinned environment, except the tools under [Requirements](#requirements) |
+| `apptainer` | turns Apptainer on; name the images yourself with `process.container`, as the pipeline ships none |
 | `slurm` | submits to Slurm; combine, e.g. `-profile slurm,apptainer` |
-| `stub` | placeholders instead of tools, to check the wiring in seconds |
-| `test` | a four-sample, two-subject samplesheet for that check |
+| `stub` | small local resources for a `-stub-run`, which uses placeholders instead of tools |
+| `test` | the inputs `tests/stub_run.sh` writes for that check |
 
-`tests/stub_run.sh` runs the whole graph with placeholders instead of tools:
+`tests/stub_run.sh` runs all four entry points with placeholders instead of tools:
 every process writes an empty table of the right shape, so what it checks is
 that the channels join, that every process gets what it declares and that the
-entry points resolve. It takes seconds and needs no reference data. The last
-run of it put 134 tasks through the default entry point with nothing failing,
-on Nextflow 24.10.5.
+entry points resolve. It takes seconds and needs no reference data. The last run
+of it put 132 tasks through the default entry point, 109 through `HOROS`, 23
+through `KANON` and 33 through `BENCHMARK`, with nothing failing, on
+Nextflow 24.10.5.
 
-Nextflow 24.10 or newer, and Java 17 or newer. Each process names its own
-pinned environment, so `-profile conda` installs what it needs on first use.
+### Requirements
+
+Nextflow 24.10 or newer, and Java 17 or newer. With `-profile conda` each process
+installs its own pinned environment on first use. These tools have no conda
+package, so install them from their source and put them on `PATH`:
+
+| Tool | Source |
+| --- | --- |
+| 4CAC | [Shamir-Lab/4CAC](https://github.com/Shamir-Lab/4CAC) |
+| PlasX | [michaelkyu/PlasX](https://github.com/michaelkyu/PlasX) |
+| PLASMe | [HubertTang/PLASMe](https://github.com/HubertTang/PLASMe) |
+| PlasMAAG | [RasmussenLab/PlasMAAG](https://github.com/RasmussenLab/PlasMAAG) |
+| plasmidVerify | [ablab/plasmidVerify](https://github.com/ablab/plasmidVerify) |
+| plasmidCC | [plasmidCC on PyPI](https://pypi.org/project/plasmidCC/) |
+| DomCycle | [nshalon/DomCycle](https://github.com/nshalon/DomCycle) |
+| CAMISIM | [CAMI-challenge/CAMISIM](https://github.com/CAMI-challenge/CAMISIM) |
 
 ## The methods
 
@@ -226,9 +242,11 @@ each and checks it before the run starts.
 | --- | --- |
 | `--genomad_db` | geNomad database |
 | `--checkv_db` | CheckV database |
-| `--plasx_db`, `--plasme_db`, `--plasmidcc_db` | the classifiers' own models and indexes |
+| `--plasx_db`, `--plasme_db`, `--platon_db`, `--plasmidcc_db`, `--deepmicroclass_model` | the classifiers' own models and indexes |
+| `--vibrant_db`, `--virsorter2_db` | the virus callers' databases; not needed with `--skip_virus_callers` |
+| `--pfam_hmm` | Pfam-A, pressed, for plasmidVerify and viralVerify |
 | `--spacer_db` | a non-redundant CRISPR spacer collection, 25–50 bp |
-| `--imgpr_orit_db`, `--imgpr_plsdb_db` | oriT sequences and a plasmid protein set |
+| `--imgpr_spacer_db`, `--imgpr_orit_db`, `--imgpr_plsdb_db` | spacers, oriT sequences and a plasmid protein set for the IMG/PR score |
 | `--horos_model_dir` | the trained Horos models |
 
 `assets/horos/` ships the parts of the model that are its definition — the
