@@ -4,7 +4,7 @@ Two methods for plasmids in short-read metagenomes, in one Nextflow pipeline:
 
 - **Horos** decides which assembled sequences are plasmids. It scores every
   circle from the circular assemblers and every linear contig of at least 1 kb
-  with a gradient-boosted model over the evidence of ten published classifiers,
+  with a gradient-boosted model over the evidence of published classifiers,
   assembly-graph structure, co-abundance across a subject's timeline and CRISPR
   spacer hits, and admits records at three calibrated precision targets.
 - **Kanon** decides whether a catalogue plasmid or virus is present in a sample
@@ -122,9 +122,14 @@ One model for circles and one for linear contigs, XGBoost, 500 trees, depth 6.
 The features are in `assets/horos/{linear,circle}_features.txt`: sequence
 composition and coding structure, read depth and its variation, assembly-graph
 degree and path structure, RNA genes and single-copy markers, the scores of
-every classifier above, CheckV, plasmidVerify, viralVerify, IMG/PR and plasmidCC
-evidence for circles, co-abundance across a subject's samples, and CRISPR spacer
-counts.
+4CAC, PlasX, geNomad, PLASMe, PlasMAAG, RFPlasmid and plasmidCC, CheckV,
+plasmidVerify, viralVerify and IMG/PR evidence for circles, co-abundance across
+a subject's samples, and CRISPR spacer counts.
+
+Platon and DeepMicroClass run on every contig, but their columns are not in the
+frozen models. Dropping them cost no measurable recall on the development set,
+and one derived feature survives: the mean DeepMicroClass plasmid score of a
+contig's graph neighbours.
 
 Each record is scored, assigned to a length bin (1–2, 2–5, 5–10, ≥10 kb) and
 admitted at the strictest preset whose per-bin threshold it reaches:
